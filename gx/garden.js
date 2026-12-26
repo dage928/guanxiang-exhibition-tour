@@ -1,6 +1,6 @@
 'use strict';
 const $=id=>document.getElementById(id), all=(s,p=document)=>[...p.querySelectorAll(s)];
-const clamp=(x,l,h)=>Math.max(l,Math.min(x,h)),pad=n=>String(n).padStart(2,'0'),art=f=>'gx/art/'+f+'.webp';
+const clamp=(x,l,h)=>Math.max(l,Math.min(x,h)),pad=n=>String(n).padStart(2,'0'),art=f=>'gx/art/'+f+'.webp'+(f.startsWith('8-')?'?v=164':'');
 const icons={
  left:'M21 12H3m8-8-8 8 8 8',right:'M3 12h18m-8-8 8 8-8 8',x:'M4 4l16 16M4 20 20 4',
  full:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',out:'M9 3v6H3m18 0h-6V3m0 18v-6h6m-18 0h6v6',
@@ -30,7 +30,7 @@ $('chapters').innerHTML=chapters.map((n,i)=>links(n,`<small>${'壹贰叁肆'[i]}
 $('track').innerHTML=deck.map(x=>`<button data-go="${x.n}" title="${pad(x.n)}　${title(x.n)}" aria-label="${pad(x.n)} ${title(x.n)}" class="${chapters.includes(x.n)?'node':''}"><b></b></button>`).join('');
 const menuItem=n=>links(n,`<em>${pad(n)}</em><span>${title(n)}</span>`);
 $('menuList').innerHTML=`<div class="leads">${[1,2,32].map(menuItem).join('')}</div>`+chapters.map((n,i)=>`<section>${links(n,`<small>${'壹贰叁肆'[i]}</small>${title(n)}`,'ch')}`+deck.slice(n,(chapters[i+1]||32)-1).map(x=>menuItem(x.n)).join('')+'</section>').join('');
-$('extra').innerHTML=`<button data-tour="-1">${icon('cube')} 三维漫游</button><a href="interior/?room=MAIN">影像环游 ↗</a><a href="assets/guanxiang-board-preview.jpg">完整展板 ↗</a><a href="downloads/guanxiang-a5-album.pdf">项目画册 ↗</a>`;
+$('extra').innerHTML=`<button data-tour="-1">${icon('cube')} 模型导览</button><a href="interior/?room=MAIN">影像环游 ↗</a><a href="assets/guanxiang-board-preview.jpg">完整展板 ↗</a><a href="downloads/guanxiang-a5-album.pdf">项目画册 ↗</a>`;
 function showMenu(){menu.showModal();$('menuList').scrollTop=0}
 function house(){
  const d=deck[0].l;
@@ -39,7 +39,7 @@ function house(){
  <div class="kicker">${d[3][1]}</div>
  <h1 aria-label="${title(1)}">${[...title(1)].map((c,i)=>`<span aria-hidden="true" style="--i:${i}">${c}</span>`).join('')}<img class="stamp" src="${art('32-1')}" alt=""></h1>
  <p>${d[2][1].replace('\n','<br>')}</p>
- <div class="actions">${links(2,'步入香庭'+icon('long'),'entry')}<button class="tourBtn" data-tour="-1">${icon('cube')}三维漫游</button></div></div>
+ <div class="actions">${links(2,'步入香庭'+icon('long'),'entry')}<button class="tourBtn" data-tour="-1">${icon('cube')}模型导览</button></div></div>
  <button class="portal" data-go="2" aria-label="查看叠院鸟瞰">
  <div class="view"><img src="${art('cover1')}" alt="层叠灰瓦与莞香叶纹门楼" fetchpriority="high" draggable="false"></div>
  <svg class="rim" viewBox="0 0 1000 1000" fill="none" aria-hidden="true" stroke="url(#gold)">
@@ -53,7 +53,7 @@ const routes=[
  'M357 356L327 324 244 337V450L356 443H444L468 432M424 497L305 513 309 534 372 546 424 534',
  'M449 165V228L411 277 387 266 220 213 193 257 184 305 189 407 185 450 141 533H112M449 228L442 264 466 317 388 356 377 415V443L424 497'];
 const roomCoords=places.map((name,j)=>[78,24.6+7.14*j]);
-const tourBtn=(i=-1,label='三维漫游')=>`<button class="tourBtn" data-tour="${i}">${icon('cube')}${label}</button>`;
+const tourBtn=(i=-1,label='模型导览')=>`<button class="tourBtn" data-tour="${i}">${icon('cube')}${label}</button>`;
 function content(x){
  const {n,p,l}=x,H=title(n),txt=k=>l.filter(item=>item[0]===k).map(item=>item[1]);
  const caption=txt('图片说明');
@@ -61,13 +61,13 @@ function content(x){
    const [f,desc,w,h]=p[i];
    let overlay='';
    if(n===11)overlay=`<svg class="flow" aria-hidden="true" viewBox="28 85 841 550" preserveAspectRatio="none">${routes.map((route,k)=>`<path class="r${k}" d="${route}" pathLength="1"/>`).join('')}</svg>`;
-   if(n===9)overlay=roomCoords.map(([u,v],j)=>`<button class="pin" style="left:${u}%;top:${v}%" data-tour="${j}" aria-label="进入${places[j]}" title="${places[j]}"></button>`).join('');
+   if(n===9)overlay=roomCoords.map(([u,v],j)=>`<button class="pin" style="left:${u}%;top:${v}%" data-go="${roomPages[j]}" aria-label="进入${places[j]}" title="${places[j]}"></button>`).join('');
    return `<figure style="--w:${w};--h:${h};--order:${i}"><div class="mount"><button class="pic" data-pic="${i}" aria-label="放大 · ${desc}"><img src="${art(f)}" alt="${desc}" width="${w}" height="${h}" draggable="false"><span>${icon('zoom')}</span></button>${overlay}</div>${caption.length===p.length?`<figcaption>${caption[i]}</figcaption>`:''}</figure>`
  }
  const top=`<div class="kicker">${l[1][1]}</div><h2>${H}</h2>`;
  const body=`<div class="bodycopy">${l.slice(2).map(([k,v])=>k==='正文'?`<p>${v.replaceAll('\n','')}</p>`:k==='Panel heading'?`<h3>${v}</h3>`:'').join('')}</div>`;
  const visit=roomPages.indexOf(n);
- const ent=visit>=0?tourBtn(visit,'进入'+(n===23?'文创区':places[visit])):[2,8,9,26,31].includes(n)?tourBtn():'';
+ const ent=visit>=0?tourBtn(visit,'查看成品模型'):[2,8,9,26,31].includes(n)?tourBtn():'';
  if(n===8||(n>=25&&n<=31))return objectCopy(n,p,caption,H,top,body,l);
  if(n===2)return `${picture(0)}${objectView(2)}<div class="copy">${top}${body}<button data-overview class="tourBtn">${icon('cube')}旋转模型</button></div>`;
  if(n===1)return house();
@@ -142,24 +142,15 @@ function setMotion(value){
 }
 const modelSheets=[2,8,25,26,27,28,29,30,31];
 let objectBoot;
-window.GXparts={};
+
 window.GXexpand=icon('full');
-const modelLabel={2:'整体建筑',8:'建筑爆炸分析',25:'馆舍模型',26:'构件拆分',27:'展柜装配',28:'白模推敲',29:'试装模型',30:'内部俯瞰',31:'整馆模型'};
-const modelTypes={
-  2:[['all','完整建筑'],['open','去顶'],['ground','首层']],
-  8:[['all','合拢'],['apart','分层'],['open','去顶'],['ground','首层']],
-  25:[],
-  26:[['all','装入'],['apart','拆出'],['cases','仅展柜'],['walls','仅墙体']],
-  27:[['all','装入'],['apart','拆出'],['cases','仅展柜'],['walls','仅墙体']],
-  28:[['all','全部'],['cases','展柜'],['walls','墙体']],
-  29:[['all','合顶'],['open','揭顶'],['bare','移去庭树']],
-  30:[['all','全貌'],['bare','移去庭树'],['walls','隐藏展柜']],
-  31:[['all','合顶'],['open','揭顶'],['bare','移去庭树']]
-};
+const modelLabel={0:'建筑轴测',2:'整体建筑',8:'建筑爆炸分析',25:'成品模型',26:'构件拆分',27:'首层与通道',28:'建筑白模',29:'模型试装',30:'内部俯瞰',31:'整馆模型'};
+const fullModes=[['all','合拢'],['apart','分层'],['open','揭顶'],['ground','首层']];
+const shortModes=[['all','完整建筑'],['open','揭顶'],['ground','首层']];
 function objectView(n){
- const split=[8,26,27].includes(n);
- const labels=modelTypes[n].map(([key,text])=>`<button data-mode="${key}" type="button">${text}</button>`).join('');
- const label=n===8?'分层间距':'展柜高度';
+ const split=[0,8,26,27].includes(n);
+ const labels=(n===25?[]:split?fullModes:shortModes).map(([key,text])=>`<button data-mode="${key}" type="button">${text}</button>`).join('');
+ const label='分层间距';
  const range=split?`<div class="separate"><label for="gap-${n}">${label}</label><input type="range" min="0" max="100" step="1" aria-label="${label}" id="gap-${n}"><output></output></div>`:'';
  return `<div class="object" data-item="${n}" data-status="loading">
  <div class="objectHead"><span>${icon('cube')}${modelLabel[n]}</span>
@@ -175,7 +166,11 @@ function objectView(n){
 }
 function objectCopy(n,p,caption,H,top,body,l){
  const thumbs=p.map(([f,desc],i)=>`<button data-pic="${i}" title="${desc}" aria-label="查看原图 · ${desc}"><img src="${art(f)}" alt="${desc}">${icon('zoom')}</button>`).join('');
- const figureNames={8:'原图对照',26:'建模过程',27:'装配过程',28:'白模实拍',29:'现场实拍',30:'模型俯瞰图',31:'模型全景图'};
+ const figureNames={8:'成品模型视图',26:'展柜推敲 · 过程图',27:'展柜装配 · 过程图',28:'白模实拍',29:'现场实拍',30:'模型俯瞰图',31:'模型全景图'};
+ if(n===26||n===27){
+   const rows=p.map(([f,label],i)=>`<button class="recordLink" data-pic="${i}" title="查看制作过程原图" aria-label="查看制作过程原图 · ${label}"><em>${pad(i+1)}</em><span>${caption[i]}</span>${icon('zoom')}</button>`).join('');
+   return `${objectView(n)}<div class="copy">${top}<section class="records"><h3>${figureNames[n]}</h3>${rows}</section></div>`;
+ }
  const lightbox=p.length?`<section class="sources"><h3>${figureNames[n]}</h3><div>${thumbs}</div></section>`:'';
  const text=caption.length?`<div class="bodycopy">${caption.map(v=>`<p>${v}</p>`).join('')}</div>`:body;
  if(n===25)return `${objectView(n)}<div class="master"><div class="number">${l[1][1]} <small>${l[2][1]}</small></div><h2>${H}</h2><p>${l[3][1].replaceAll('\n','<br>')}</p><div class="actions">${links(26,'查看模型'+icon('long'),'entry')}</div></div>`;
@@ -185,21 +180,21 @@ function loadObjects(){
  if(!objectBoot)objectBoot=new Promise((ok,no)=>{
     const s=document.createElement('script');s.onload=()=>ok(window.GXmodels);
     s.onerror=()=>{objectBoot=null;no(Error('模型程序未载入'))};
-    s.src='gx/objects-160.js';document.head.append(s);
+    s.src='gx/objects-164.js';document.head.append(s);
  });
  return objectBoot;
 }
-async function mountObject(article,n){
+async function mountObject(article,n,restore){
  const box=article.querySelector('.object');if(!box)return;
  try{
    const engine=await loadObjects();
-   if(active!==article||!box.isConnected)return;
-   await engine.show(box,n);
+   if(!box.isConnected||(n===0?!walk.open:active!==article||walk.open||n===2&&!article.classList.contains('showObject')))return;
+   await engine.show(box,n,restore);
  }catch(e){
-   if(active!==article)return;
+   if(n===0?!walk.open:active!==article)return;
    box.dataset.status='error';
-   const asset=deck[n-1].p[0]?.[0]||'cover25';
-   box.querySelector('.pending').innerHTML=`<img src="${art(asset)}" alt="${title(n)}"><span>三维视窗暂不可用，当前显示原图。<button type="button">重试</button></span>`;
+   const asset=n===8||n===26?'8-0':n===27||n===28||n===30?'8-1':'8-2';
+   box.querySelector('.pending').innerHTML=`<img src="${art(asset)}" alt="${modelLabel[n]}"><span>三维视窗暂不可用，当前显示模型图。<button type="button">重试</button></span>`;
    box.querySelector('.pending button').onclick=()=>{
      box.dataset.status='loading';box.querySelector('.pending').textContent='正在载入模型…';mountObject(article,n)
    };
@@ -218,15 +213,25 @@ function warm(n){
  [x.a,...x.p.map(v=>v[0])].filter(Boolean).forEach(f=>{let im=new Image;im.src=art(f)});
  if(modelSheets.includes(n)&&n!==2)loadObjects().then(engine=>engine.warm(n)).catch(()=>{});
 }
-function transition(old,next){
- old?.remove();
- if(motion&&old)next.animate([{opacity:.62},{opacity:1}],{duration:215,easing:'ease-out'});
+// A quiet paper dissolve with a small directional shift of the text.
+function transition(old,next,direction){
+ if(!old)return;
+ if(!motion){old.remove();return}
+ old.inert=true;old.setAttribute('aria-hidden','true');
+ old.style.pointerEvents='none';old.dataset.leaving='';
+ const ease='cubic-bezier(.28,.06,.22,1)';
+ const swap=next.animate([{opacity:0},{opacity:1}],{duration:465,easing:ease});
+ const settle=next.querySelector('.copy,.master,.plateTitle,.farewell>div');
+ if(settle)settle.animate([{opacity:.1,translate:`${direction*14}px 0`},{opacity:1,translate:'0 0'}],{duration:540,easing:'cubic-bezier(.22,.65,.25,1)'});
+ const remove=()=>old.remove();
+ swap.onfinish=remove;swap.oncancel=remove;
 }
+
 
 function go(n,history=true){
  if(!n||n<1||n>32||page===n)return;
- window.GXmodels?.detach();document.body.classList.remove('bigModel');
- const old=active;page=n;seq++;fitMount.disconnect();
+ window.GXmodels?.detach(motion);document.body.classList.remove('bigModel');
+ const old=active,previous=page;page=n;seq++;fitMount.disconnect();
  for(const item of all('article',stage))if(item!==old)item.remove();
  const next=document.createElement('article');active=next;next.className='p'+n+' '+kind(n);
  next.innerHTML=content(deck[n-1]);next.setAttribute('aria-label',title(n));
@@ -241,7 +246,7 @@ function go(n,history=true){
  if(history)window.history.replaceState(null,'','#'+pad(n));
  document.title=title(n)+(n===1?' · 莞香文化展馆设计':' · 莞香入庭');$('announce').textContent=`第 ${n} 页，${title(n)}`;
  if(n!==2&&modelSheets.includes(n))mountObject(next,n);
- transition(old,next);plume(next);
+ transition(old,next,n>previous?1:-1);plume(next);
  if(n===1)warm(2);else setTimeout(()=>{if(page===n)warm(n+1)},220);
 }
 function line(k){
@@ -264,7 +269,7 @@ function showPic(index){
  const images=deck[page-1].p,count=page===32?1:images.length;
  pic=(index+count)%count;const [f,name]=images[pic];
  if(!viewer.open)viewer.showModal();
- $('imageTitle').textContent=(count>1?pad(pic+1)+' / '+pad(count)+'　':'')+(page===12?'取色参考 · '+(pic+1):name);
+ $('imageTitle').textContent=(count>1?pad(pic+1)+' / '+pad(count)+'　':'')+(page===12?'取色参考 · '+(pic+1):([26,27].includes(page)?'制作过程原图 · ':'')+name);
  $('backPic').hidden=$('morePic').hidden=count===1;
  big.alt=name;big.onload=()=>magnify(1);big.src=art(f);magnify(1);
 }
@@ -279,57 +284,31 @@ photo.onlostpointercapture=e=>pointers.delete(e.pointerId);
 $('fit').onclick=()=>magnify(1);$('plus').onclick=()=>magnify(z*1.55);$('minus').onclick=()=>magnify(z/1.55);
 $('backPic').onclick=()=>showPic(pic-1);$('morePic').onclick=()=>showPic(pic+1);
 
-let control,worldState,boot;
-const stops=$('stops');
-stops.innerHTML=roomNames.map((v,i)=>`<button data-stop="${i}">${v}</button>`).join('');
-function syncMap({s,end,step,air,x,z,head}){
- const prev=worldState;
- worldState={s,end,step,air};
- $('seek').value=Math.round(s/end*10000);
- $('marker').setAttribute('transform',`translate(${x},${-z}) rotate(${head*180/Math.PI})`);
- if(prev&&prev.step===step&&prev.air===air)return;
- $('bird').innerHTML=icon('cube')+(air?'步行':'鸟瞰');
- $('tip').textContent=air?'拖动旋转 · 滚轮缩放':'拖动环视 · 滚轮前行';
- $('toScene').textContent=air?'查看平面':'回到图文';
- $('roomTitle').textContent=air?'全馆鸟瞰':pad(step+1)+'　'+places[step];
- all('button',stops).forEach((b,i)=>b.classList.toggle('here',i===step&&!air));
- $('lastStop').disabled=step===0;$('nextStop').disabled=step===9;
-}
-function loadEngine(){
- if(!boot)boot=new Promise((ok,fail)=>{
-   if(window.makeWalk)return ok();
-   const script=document.createElement('script');script.src='gx/walk.js?v=160';script.onload=ok;script.onerror=fail;document.head.append(script);
- });
- return boot;
-}
-function lost(){
- control=null;boot=null;worldState=null;
- $('navigator').hidden=true;$('wait').hidden=false;
- $('wait').innerHTML=`<p>当前设备未能开启实时三维。</p><button id="retry">重新载入</button><button id="fallback">按图游园</button>`;
- $('retry').onclick=()=>tour(-1);$('fallback').onclick=()=>{walk.close();go(14)};
-}
+const focuses=['全馆','入口','花窗','庭院','回廊','主楼','屋脊'];
+$('views').innerHTML=focuses.map((label,i)=>`<button data-view="${i}" type="button">${label}</button>`).join('');
+let prior,homeSlide;
 async function tour(i=-1){
  if(menu.open)menu.close();
- if(!walk.open)walk.showModal();
- if(!control){
-  $('wait').textContent='正在载入三维展馆…';$('wait').hidden=false;
-  try{
-   await loadEngine();
-   if(!walk.open)return;
-   control=await makeWalk($('world'),syncMap,lost);
-   if(!walk.open)return;
-  }catch(e){console.warn('三维视窗不可用',e);lost();return}
- }
- $('navigator').hidden=false;$('wait').hidden=true;
- control('start',i);
+ if(walk.open)return;
+ homeSlide=active;prior=window.GXmodels?.state();
+ window.GXmodels?.detach(false);
+ $('focusModel').innerHTML=objectView(0);
+ walk.showModal();
+ await mountObject(walk,0);
+ const near=[1,2,4,5,3,4,4,3,3,1][i];
+ if(near&&walk.open&&window.GXmodels?.state()?.n===0)GXmodels.detail(near)
 }
-walk.onclose=()=>{control?.('close');$('navigator').hidden=true};
-$('bird').onclick=()=>control?.('view');
-$('seek').oninput=e=>control?.('seek',Number(e.target.value)/10000);
-$('lastStop').onclick=()=>control?.('jump',worldState.step-1);
-$('nextStop').onclick=()=>control?.('jump',worldState.step+1);
-$('toScene').onclick=()=>{walk.close();go(worldState.air?9:roomPages[worldState.step])};
-$('walkKey').onclick=()=>tour(roomPages.indexOf(page));
+walk.onclose=()=>{
+ if(walk.open)return;
+ if(window.GXmodels?.state()?.n===0)GXmodels.detach();
+ $('focusModel').replaceChildren();
+ if((homeSlide===active||!window.GXmodels?.state())&&active.querySelector('.object')&&(page!==2||active.classList.contains('showObject')))mountObject(active,page,homeSlide===active?prior:null);
+ prior=null;
+ if(location.hash==='#walk')window.history.replaceState(null,'','#'+pad(page))
+};
+$('walkKey').onclick=()=>tour(-1);
+
+
 $('counter').onclick=$('directory').onclick=showMenu;
 $('prev').onclick=()=>go(page-1);$('next').onclick=()=>go(page===32?1:page+1);
 $('motion').onclick=()=>setMotion(!motion);
@@ -354,7 +333,7 @@ document.addEventListener('click',e=>{
  if(d.go){if(menu.open)menu.close();go(+d.go)}
  if(d.pic!==undefined)showPic(+d.pic);
  if(d.tour!==undefined)tour(+d.tour);
- if(d.stop!==undefined)control?.('jump',+d.stop);
+ if(d.view!==undefined)window.GXmodels?.detail(+d.view);
  if(d.line!==undefined)line(d.line);
  if(d.color){
    all('.samples button').forEach(el=>{el.classList.toggle('selected',el===b);el.querySelector('small')?.remove()});
@@ -373,12 +352,7 @@ document.onkeydown=e=>{
  if(k===' '&&e.target.closest('button')&&e.target.matches(':focus-visible'))return;
  if(menu.open)return;
  if(viewer.open){if(k==='ArrowRight')showPic(pic+1);if(k==='ArrowLeft')showPic(pic-1);if(k==='+')magnify(z*1.5);if(k==='-')magnify(z/1.5);return}
- if(walk.open){
-   if(e.target.tagName==='INPUT'||!control||!worldState)return;
-   if(k==='ArrowRight'||k==='ArrowLeft')control('jump',worldState.step+(k==='ArrowRight'?1:-1));
-   if(k==='ArrowUp'||k==='ArrowDown')control('seek',(worldState.s+(k==='ArrowUp'?1:-1))/worldState.end);
-   return;
- }
+ if(walk.open)return;
  if(k.toLowerCase()==='f')return $('full').onclick();
  if(k.toLowerCase()==='m')return showMenu();
  if(k.toLowerCase()==='t')return tour(roomPages.indexOf(page));
