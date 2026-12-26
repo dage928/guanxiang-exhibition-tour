@@ -12,7 +12,7 @@ const icons={
  long:'M1 12h34l-7-6'};
 const icon=k=>`<svg class="icon" viewBox="0 0 ${k==='long'?36:24} 24" aria-hidden="true"><path d="${icons[k]}"/></svg>`;
 all('[data-icon]').forEach(b=>b.insertAdjacentHTML('afterbegin',icon(b.dataset.icon)));
-const chapters=[3,7,14,25],roomPages=[15,16,17,18,20,21,22,23,23,32],roomNames=['序厅','寻香','识香','品香','闻香','工坊','回廊','文创','咖啡','尾厅'];
+const chapters=[3,11,18,29],roomPages=[19,20,21,22,24,25,26,27,27,36],roomNames=['序厅','寻香','识香','品香','闻香','工坊','回廊','文创','咖啡','尾厅'];
 const places=['序厅','寻香展厅','识香展厅','品香主厅','闻香空间','传香工坊','香庭回廊','文创陈列','庭院咖啡','尾厅出口'];
 const title=n=>deck[n-1].l[0][1],chapter=n=>chapters.filter(x=>x<=n).at(-1);
 const fitMount=new ResizeObserver(list=>{for(const {target,contentRect:r} of list){
@@ -29,7 +29,7 @@ const links=(n,label,cl='')=>`<button data-go="${n}" class="${cl}">${label}</but
 $('chapters').innerHTML=chapters.map((n,i)=>links(n,`<small>${'壹贰叁肆'[i]}</small>${title(n)}`)).join('');
 $('track').innerHTML=deck.map(x=>`<button data-go="${x.n}" title="${pad(x.n)}　${title(x.n)}" aria-label="${pad(x.n)} ${title(x.n)}" class="${chapters.includes(x.n)?'node':''}"><b></b></button>`).join('');
 const menuItem=n=>links(n,`<em>${pad(n)}</em><span>${title(n)}</span>`);
-$('menuList').innerHTML=`<div class="leads">${[1,2,32].map(menuItem).join('')}</div>`+chapters.map((n,i)=>`<section>${links(n,`<small>${'壹贰叁肆'[i]}</small>${title(n)}`,'ch')}`+deck.slice(n,(chapters[i+1]||32)-1).map(x=>menuItem(x.n)).join('')+'</section>').join('');
+$('menuList').innerHTML=`<div class="leads">${[1,2,36].map(menuItem).join('')}</div>`+chapters.map((n,i)=>`<section>${links(n,`<small>${'壹贰叁肆'[i]}</small>${title(n)}`,'ch')}`+deck.slice(n,(chapters[i+1]||deck.length)-1).map(x=>menuItem(x.n)).join('')+'</section>').join('');
 $('extra').innerHTML=`<button data-tour="-1">${icon('cube')} 模型导览</button><a href="interior/?room=MAIN">影像环游 ↗</a><a href="assets/guanxiang-board-preview.jpg">完整展板 ↗</a><a href="downloads/guanxiang-a5-album.pdf">项目画册 ↗</a>`;
 function showMenu(){menu.showModal();$('menuList').scrollTop=0}
 function house(){
@@ -60,34 +60,43 @@ function content(x){
  function picture(i){
    const [f,desc,w,h]=p[i];
    let overlay='';
-   if(n===11)overlay=`<svg class="flow" aria-hidden="true" viewBox="28 85 841 550" preserveAspectRatio="none">${routes.map((route,k)=>`<path class="r${k}" d="${route}" pathLength="1"/>`).join('')}</svg>`;
-   if(n===9)overlay=roomCoords.map(([u,v],j)=>`<button class="pin" style="left:${u}%;top:${v}%" data-go="${roomPages[j]}" aria-label="进入${places[j]}" title="${places[j]}"></button>`).join('');
+   if(n===15)overlay=`<svg class="flow" aria-hidden="true" viewBox="28 85 841 550" preserveAspectRatio="none">${routes.map((route,k)=>`<path class="r${k}" d="${route}" pathLength="1"/>`).join('')}</svg>`;
+   if(n===13)overlay=roomCoords.map(([u,v],j)=>`<button class="pin" style="left:${u}%;top:${v}%" data-go="${roomPages[j]}" aria-label="进入${places[j]}" title="${places[j]}"></button>`).join('');
    return `<figure style="--w:${w};--h:${h};--order:${i}"><div class="mount"><button class="pic" data-pic="${i}" aria-label="放大 · ${desc}"><img src="${art(f)}" alt="${desc}" width="${w}" height="${h}" draggable="false"><span>${icon('zoom')}</span></button>${overlay}</div>${caption.length===p.length?`<figcaption>${caption[i]}</figcaption>`:''}</figure>`
  }
  const top=`<div class="kicker">${l[1][1]}</div><h2>${H}</h2>`;
  const body=`<div class="bodycopy">${l.slice(2).map(([k,v])=>k==='正文'?`<p>${v.replaceAll('\n','')}</p>`:k==='Panel heading'?`<h3>${v}</h3>`:'').join('')}</div>`;
  const visit=roomPages.indexOf(n);
- const ent=visit>=0?tourBtn(visit,'查看成品模型'):[2,8,9,26,31].includes(n)?tourBtn():'';
- if(n===8||(n>=25&&n<=31))return objectCopy(n,p,caption,H,top,body,l);
+ const ent=visit>=0?tourBtn(visit,'查看成品模型'):[2,12,13,30,35].includes(n)?tourBtn():'';
+ if(n===12||(n>=29&&n<=35))return objectCopy(n,p,caption,H,top,body,l);
  if(n===2)return `${picture(0)}${objectView(2)}<div class="copy">${top}${body}<button data-overview class="tourBtn">${icon('cube')}旋转模型</button></div>`;
+ if(n===5){
+   const groups=txt('Panel heading'),places=txt('地点'),notes=txt('正文');
+   return `<section class="district"><div class="plateTitle"><div>${top}</div></div>
+    <div class="contexts">${groups.map((label,i)=>`<section>${picture(i)}<h3>${label}</h3><h4>${places[i]}</h4><p>${notes[i]}</p></section>`).join('')}</div>
+    <p class="school">${txt('研学对象')[0]}</p></section>`;
+ }
  if(n===1)return house();
- if(n===32)return `<div class="farewell">${picture(0)}<div><h2>${H}</h2><p>${l[1][1]}<img class="stamp" alt="" src="${art('32-1')}"></p>${links(1,icon('replay')+'回到封面','tourBtn')}</div></div>`;
- if(chapters.includes(n))return `<div class="engraving"><img src="${art(x.a)}" alt="">${n===3?picture(0):''}</div><canvas class="incense"></canvas><div class="master"><div class="number">${l[1][1]} <small>${l[2][1]}</small></div><h2>${H}</h2><p>${txt('正文')[0].replaceAll('\n','<br>')}</p><div class="actions">${links(n+1,['走进莞城','查看布局','进入序厅','查看模型'][chapters.indexOf(n)]+icon('long'),'entry')}${n===14?tourBtn(0):''}</div></div>`;
+ if(n===36)return `<div class="farewell">${picture(0)}<div><h2>${H}</h2><p>${l[1][1]}<img class="stamp" alt="" src="${art('32-1')}"></p>${links(1,icon('replay')+'回到封面','tourBtn')}</div></div>`;
+ if(chapters.includes(n))return `<div class="engraving"><img src="${art(x.a)}" alt="">${n===3?picture(0):''}</div><canvas class="incense"></canvas><div class="master"><div class="number">${l[1][1]} <small>${l[2][1]}</small></div><h2>${H}</h2><p>${txt('正文')[0].replaceAll('\n','<br>')}</p><div class="actions">${links(n+1,['走进莞城','查看布局','进入序厅','查看模型'][chapters.indexOf(n)]+icon('long'),'entry')}${n===18?tourBtn(0):''}</div></div>`;
  const many=`<div class="collection" style="--sum:${p.reduce((s,a)=>s+a[2]/a[3],0)}">${p.map((v,i)=>picture(i)).join('')}</div>`;
- const switcher=n===11?`<div class="switcher">${['主线','休闲支线','服务线'].map((k,i)=>`<button data-line="${i}" aria-pressed="${i===0}">${k}</button>`).join('')}</div>`:'';
- if(n===12)return `<div class="plate"><div>${top}</div><div class="palette"><div>${many}<p>${caption[0]}</p></div><div><h3>${txt('Panel heading')[0]}</h3><div class="samples">${x.c.map((c,i)=>`<button style="--tone:${c}" data-color="${c}" title="${c}">${txt('材料')[i]}</button>`).join('')}</div><p id="tone">${txt('正文')[0].replaceAll('\n','')}</p></div></div></div>`;
- if([13,16].includes(n))return `${picture(0)}<div class="copy">${top}${picture(1)}${body}${ent}</div>`;
- if(caption.length||n===31)return `<div class="plate"><div class="plateTitle"><div>${top}</div>${ent}</div>${many}${caption.length<p.length&&caption[0]?`<p>${caption[0]}</p>`:''}</div>`;
- return `${n===23?many:picture(0)}<div class="copy">${top}${body}${switcher}${ent}</div>`;
+ const switcher=n===15?`<div class="switcher">${['主线','休闲支线','服务线'].map((k,i)=>`<button data-line="${i}" aria-pressed="${i===0}">${k}</button>`).join('')}</div>`:'';
+ if(n===16)return `<div class="plate"><div>${top}</div><div class="palette"><div>${many}<p>${caption[0]}</p></div><div><h3>${txt('Panel heading')[0]}</h3><div class="samples">${x.c.map((c,i)=>`<button style="--tone:${c}" data-color="${c}" title="${c}">${txt('材料')[i]}</button>`).join('')}</div><p id="tone">${txt('正文')[0].replaceAll('\n','')}</p></div></div></div>`;
+ if([17,20].includes(n))return `${picture(0)}<div class="copy">${top}${picture(1)}${body}${ent}</div>`;
+ if(caption.length||n===35)return `<div class="plate"><div class="plateTitle"><div>${top}</div>${ent}</div>${many}${caption.length<p.length&&caption[0]?`<p>${caption[0]}</p>`:''}</div>`;
+ return `${n===27?many:picture(0)}<div class="copy">${top}${body}${switcher}${ent}</div>`;
 }
 function kind(n){
-  if(n===8||n>=25&&n<=31)return 'modelPage '+(n===25?'chapter night':n===31?'night':'');
+  if(n===5)return 'surroundings';
+  if(n===6||n===9)return 'research';
+  if(n===10)return 'vision night';
+  if(n===12||n>=29&&n<=35)return 'modelPage '+(n===29?'chapter night':n===35?'night':'');
   if(n===1)return 'home night';
   if(chapters.includes(n))return 'chapter night';
-  if(n===32)return 'thanks night';
-  if([2,15,17,18,20,22,30].includes(n))return 'vista '+([2,18,22].includes(n)?'night':'');
-  if([4,8,9,10,11,13,16,19,23].includes(n))return 'split';
-  return 'gallery '+(n===31?'night':'');
+  if(n===36)return 'thanks night';
+  if([2,19,21,22,24,26,34].includes(n))return 'vista '+([2,22,26].includes(n)?'night':'');
+  if([4,12,13,14,15,17,20,23,27].includes(n))return 'split';
+  return 'gallery '+(n===35?'night':'');
 }
 
 // Each strand follows a moving curve, with a slower wave for the plume envelope.
@@ -140,16 +149,16 @@ function setMotion(value){
  if(!value){stage.getAnimations({subtree:true}).forEach(a=>{if(a.effect?.getTiming().iterations!==Infinity)a.finish()});}
  if(active){plume(active);if(value)warm(page+1)}
 }
-const modelSheets=[2,8,25,26,27,28,29,30,31];
+const modelSheets=[2,12,29,30,31,32,33,34,35];
 let objectBoot;
 
 window.GXexpand=icon('full');
-const modelLabel={0:'建筑轴测',2:'整体建筑',8:'建筑爆炸分析',25:'成品模型',26:'构件拆分',27:'首层与通道',28:'建筑白模',29:'模型试装',30:'内部俯瞰',31:'整馆模型'};
+const modelLabel={0:'建筑轴测',2:'整体建筑',12:'建筑爆炸分析',29:'成品模型',30:'构件拆分',31:'首层与通道',32:'建筑白模',33:'模型试装',34:'内部俯瞰',35:'整馆模型'};
 const fullModes=[['all','合拢'],['apart','分层'],['open','揭顶'],['ground','首层']];
 const shortModes=[['all','完整建筑'],['open','揭顶'],['ground','首层']];
 function objectView(n){
- const split=[0,8,26,27].includes(n);
- const labels=(n===25?[]:split?fullModes:shortModes).map(([key,text])=>`<button data-mode="${key}" type="button">${text}</button>`).join('');
+ const split=[0,12,30,31].includes(n);
+ const labels=(n===29?[]:split?fullModes:shortModes).map(([key,text])=>`<button data-mode="${key}" type="button">${text}</button>`).join('');
  const label='分层间距';
  const range=split?`<div class="separate"><label for="gap-${n}">${label}</label><input type="range" min="0" max="100" step="1" aria-label="${label}" id="gap-${n}"><output></output></div>`:'';
  return `<div class="object" data-item="${n}" data-status="loading">
@@ -162,25 +171,25 @@ function objectView(n){
  <button data-act="minus" title="缩小" aria-label="缩小">−</button>
  <button data-act="home" title="复位" aria-label="复位">${icon('replay')}</button>
  </div>
- <div class="readout">${range}<div class="gesture"><span>${n===8?'横拖旋转 · 竖拖拆合':'拖动旋转 · 滚轮缩放'}</span><button data-act="top">俯视</button></div></div></div>`
+ <div class="readout">${range}<div class="gesture"><span>${n===12?'横拖旋转 · 竖拖拆合':'拖动旋转 · 滚轮缩放'}</span><button data-act="top">俯视</button></div></div></div>`
 }
 function objectCopy(n,p,caption,H,top,body,l){
  const thumbs=p.map(([f,desc],i)=>`<button data-pic="${i}" title="${desc}" aria-label="查看原图 · ${desc}"><img src="${art(f)}" alt="${desc}">${icon('zoom')}</button>`).join('');
- const figureNames={8:'成品模型视图',26:'展柜推敲 · 过程图',27:'展柜装配 · 过程图',28:'白模实拍',29:'现场实拍',30:'模型俯瞰图',31:'模型全景图'};
- if(n===26||n===27){
+ const figureNames={12:'成品模型视图',30:'展柜推敲 · 过程图',31:'展柜装配 · 过程图',32:'白模实拍',33:'现场实拍',34:'模型俯瞰图',35:'模型全景图'};
+ if(n===30||n===31){
    const rows=p.map(([f,label],i)=>`<button class="recordLink" data-pic="${i}" title="查看制作过程原图" aria-label="查看制作过程原图 · ${label}"><em>${pad(i+1)}</em><span>${caption[i]}</span>${icon('zoom')}</button>`).join('');
    return `${objectView(n)}<div class="copy">${top}<section class="records"><h3>${figureNames[n]}</h3>${rows}</section></div>`;
  }
  const lightbox=p.length?`<section class="sources"><h3>${figureNames[n]}</h3><div>${thumbs}</div></section>`:'';
  const text=caption.length?`<div class="bodycopy">${caption.map(v=>`<p>${v}</p>`).join('')}</div>`:body;
- if(n===25)return `${objectView(n)}<div class="master"><div class="number">${l[1][1]} <small>${l[2][1]}</small></div><h2>${H}</h2><p>${l[3][1].replaceAll('\n','<br>')}</p><div class="actions">${links(26,'查看模型'+icon('long'),'entry')}</div></div>`;
+ if(n===29)return `${objectView(n)}<div class="master"><div class="number">${l[1][1]} <small>${l[2][1]}</small></div><h2>${H}</h2><p>${l[3][1].replaceAll('\n','<br>')}</p><div class="actions">${links(26,'查看模型'+icon('long'),'entry')}</div></div>`;
  return `${objectView(n)}<div class="copy">${top}${text}${lightbox}</div>`
 }
 function loadObjects(){
  if(!objectBoot)objectBoot=new Promise((ok,no)=>{
     const s=document.createElement('script');s.onload=()=>ok(window.GXmodels);
     s.onerror=()=>{objectBoot=null;no(Error('模型程序未载入'))};
-    s.src='gx/objects-164.js';document.head.append(s);
+    s.src='gx/objects-165.js';document.head.append(s);
  });
  return objectBoot;
 }
@@ -193,7 +202,7 @@ async function mountObject(article,n,restore){
  }catch(e){
    if(n===0?!walk.open:active!==article)return;
    box.dataset.status='error';
-   const asset=n===8||n===26?'8-0':n===27||n===28||n===30?'8-1':'8-2';
+   const asset=n===12||n===30?'8-0':n===31||n===32||n===34?'8-1':'8-2';
    box.querySelector('.pending').innerHTML=`<img src="${art(asset)}" alt="${modelLabel[n]}"><span>三维视窗暂不可用，当前显示模型图。<button type="button">重试</button></span>`;
    box.querySelector('.pending button').onclick=()=>{
      box.dataset.status='loading';box.querySelector('.pending').textContent='正在载入模型…';mountObject(article,n)
@@ -229,7 +238,7 @@ function transition(old,next,direction){
 
 
 function go(n,history=true){
- if(!n||n<1||n>32||page===n)return;
+ if(!n||n<1||n>deck.length||page===n)return;
  window.GXmodels?.detach(motion);document.body.classList.remove('bigModel');
  const old=active,previous=page;page=n;seq++;fitMount.disconnect();
  for(const item of all('article',stage))if(item!==old)item.remove();
@@ -239,9 +248,9 @@ function go(n,history=true){
  document.body.classList.toggle('night',next.classList.contains('night'));
  $('shell').dataset.page=n;
  $('counter').firstElementChild.textContent=pad(n);$('prev').disabled=n===1;
- $('next').innerHTML=icon(n===32?'replay':'right');$('next').title=n===32?'回到封面':'下一页';$('next').setAttribute('aria-label',$('next').title);
+ $('next').innerHTML=icon(n===36?'replay':'right');$('next').title=n===36?'回到封面':'下一页';$('next').setAttribute('aria-label',$('next').title);
  all('[data-go]',$('track')).forEach((b,i)=>{b.classList.toggle('past',i+1<n);b.classList.toggle('here',i+1===n)});
- all('[data-go]',$('chapters')).forEach(b=>b.classList.toggle('here',n!==32&&+b.dataset.go===chapter(n)));
+ all('[data-go]',$('chapters')).forEach(b=>b.classList.toggle('here',n!==36&&+b.dataset.go===chapter(n)));
  all('[data-go]',menu).forEach(b=>b.classList.toggle('here',n===+b.dataset.go));
  if(history)window.history.replaceState(null,'','#'+pad(n));
  document.title=title(n)+(n===1?' · 莞香文化展馆设计':' · 莞香入庭');$('announce').textContent=`第 ${n} 页，${title(n)}`;
@@ -266,10 +275,10 @@ function magnify(val=1,x=0,y=0){
  $('fit').textContent=Math.round(100*z)+'%';$('minus').disabled=z===1;$('plus').disabled=z===6;
 }
 function showPic(index){
- const images=deck[page-1].p,count=page===32?1:images.length;
+ const images=deck[page-1].p,count=page===36?1:images.length;
  pic=(index+count)%count;const [f,name]=images[pic];
  if(!viewer.open)viewer.showModal();
- $('imageTitle').textContent=(count>1?pad(pic+1)+' / '+pad(count)+'　':'')+(page===12?'取色参考 · '+(pic+1):([26,27].includes(page)?'制作过程原图 · ':'')+name);
+ $('imageTitle').textContent=(count>1?pad(pic+1)+' / '+pad(count)+'　':'')+(page===16?'取色参考 · '+(pic+1):([30,31].includes(page)?'制作过程原图 · ':'')+name);
  $('backPic').hidden=$('morePic').hidden=count===1;
  big.alt=name;big.onload=()=>magnify(1);big.src=art(f);magnify(1);
 }
@@ -310,7 +319,7 @@ $('walkKey').onclick=()=>tour(-1);
 
 
 $('counter').onclick=$('directory').onclick=showMenu;
-$('prev').onclick=()=>go(page-1);$('next').onclick=()=>go(page===32?1:page+1);
+$('prev').onclick=()=>go(page-1);$('next').onclick=()=>go(page===36?1:page+1);
 $('motion').onclick=()=>setMotion(!motion);
 $('full').onclick=async()=>{
  try{
@@ -356,7 +365,7 @@ document.onkeydown=e=>{
  if(k.toLowerCase()==='f')return $('full').onclick();
  if(k.toLowerCase()==='m')return showMenu();
  if(k.toLowerCase()==='t')return tour(roomPages.indexOf(page));
- if(k==='Home')go(1);if(k==='End')go(32);
+ if(k==='Home')go(1);if(k==='End')go(36);
  const f=['ArrowRight','ArrowDown','PageDown',' '].includes(k);
  const b=['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k);
  if(f||b){e.preventDefault();if(!e.repeat)go(page+(f?1:-1))}
@@ -387,7 +396,7 @@ function route(){
  const extra={album:'downloads/guanxiang-a5-album.pdf',board:'assets/guanxiang-board-preview.jpg'};
  if(Object.hasOwn(extra,id)){location.replace(extra[id]);return}
  if(isOpen())isOpen().close();
- go(+id>=1&&+id<=32&&Number.isInteger(+id)?+id:1,false);
+ go(+id>=1&&+id<=deck.length&&Number.isInteger(+id)?+id:1,false);
  if(id==='walk')tour(-1)
 }
 window.addEventListener('hashchange',route);setMotion(motion);route();
