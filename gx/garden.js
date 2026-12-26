@@ -1,0 +1,383 @@
+'use strict';
+const $=id=>document.getElementById(id), all=(s,p=document)=>[...p.querySelectorAll(s)];
+const clamp=(x,l,h)=>Math.max(l,Math.min(x,h)),pad=n=>String(n).padStart(2,'0'),art=f=>'gx/art/'+f+'.webp';
+const icons={
+ left:'M21 12H3m8-8-8 8 8 8',right:'M3 12h18m-8-8 8 8-8 8',x:'M4 4l16 16M4 20 20 4',
+ full:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',out:'M9 3v6H3m18 0h-6V3m0 18v-6h6m-18 0h6v6',
+ menu:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+ cube:'M12 2 2.8 7v10L12 22l9.2-5V7L12 2Zm0 20V12L3 7m9 5 9-5M7.4 4.5l9.2 5',
+ smoke:'M3 9c6.3.2 5.8-6.3 11-6M2 15c9.3 0 7.1-9.2 17.5-9.2M5 19c9.1 0 8.6-8.7 16.5-8.7M13 21c3-1.2 4.7-5.1 8-5.1',
+ zoom:'M17 17l5 5M7 11h8m-4-4v8M19 11a8 8 0 1 1-16 0 8 8 0 1 1 16 0',
+ play:'M6 4v16l14-8Z',pause:'M8 4v16M16 4v16',replay:'M3 4v6h6M3 10a9 9 0 1 1 1.2 7',
+ long:'M1 12h34l-7-6'};
+const icon=k=>`<svg class="icon" viewBox="0 0 ${k==='long'?36:24} 24" aria-hidden="true"><path d="${icons[k]}"/></svg>`;
+all('[data-icon]').forEach(b=>b.insertAdjacentHTML('afterbegin',icon(b.dataset.icon)));
+const chapters=[3,7,14,25],roomPages=[15,16,17,18,20,21,22,23,23,32],roomNames=['序厅','寻香','识香','品香','闻香','工坊','回廊','文创','咖啡','尾厅'];
+const places=['序厅','寻香展厅','识香展厅','品香主厅','闻香空间','传香工坊','香庭回廊','文创陈列','庭院咖啡','尾厅出口'];
+const title=n=>deck[n-1].l[0][1],chapter=n=>chapters.filter(x=>x<=n).at(-1);
+const movies=[4,15,18,21,22,31];
+const fitMount=new ResizeObserver(list=>{for(const {target,contentRect:r} of list){
+ const img=target.querySelector('img');if(!img||!img.naturalWidth)continue;
+ const ratio=img.naturalWidth/img.naturalHeight;
+ const contain=getComputedStyle(img).objectFit==='contain';
+ target.style.setProperty('--margin-x',(contain?Math.max(0,(r.width-r.height*ratio)/2):0)+'px');
+ target.style.setProperty('--margin-y',(contain?Math.max(0,(r.height-r.width/ratio)/2):0)+'px');
+}});
+const stage=$('stage'),menu=$('menu'),viewer=$('viewer'),walk=$('walk');
+let page=0,active,motion=!matchMedia('(prefers-reduced-motion:reduce)').matches,seq=0,frame=0;
+const isOpen=()=>document.querySelector('dialog[open]');
+const links=(n,label,cl='')=>`<button data-go="${n}" class="${cl}">${label}</button>`;
+$('chapters').innerHTML=chapters.map((n,i)=>links(n,`<small>${'壹贰叁肆'[i]}</small>${title(n)}`)).join('');
+$('track').innerHTML=deck.map(x=>`<button data-go="${x.n}" title="${pad(x.n)}　${title(x.n)}" aria-label="${pad(x.n)} ${title(x.n)}" class="${chapters.includes(x.n)?'node':''}"><b></b></button>`).join('');
+const menuItem=n=>links(n,`<em>${pad(n)}</em><span>${title(n)}</span>`);
+$('menuList').innerHTML=`<div class="leads">${[1,2,32].map(menuItem).join('')}</div>`+chapters.map((n,i)=>`<section>${links(n,`<small>${'壹贰叁肆'[i]}</small>${title(n)}`,'ch')}`+deck.slice(n,(chapters[i+1]||32)-1).map(x=>menuItem(x.n)).join('')+'</section>').join('');
+$('extra').innerHTML=`<button data-tour="-1">${icon('cube')} 三维漫游</button><a href="watch.html">三维短片 ↗</a><a href="interior/?room=MAIN">影像环游 ↗</a><a href="assets/guanxiang-board-preview.jpg">完整展板 ↗</a><a href="downloads/guanxiang-a5-album.pdf">项目画册 ↗</a>`;
+function showMenu(){menu.showModal();$('menuList').scrollTop=0}
+function house(){
+ const d=deck[0].l;
+ return `<div class="leafprint"></div>
+ <div class="master">
+ <div class="kicker">${d[3][1]}</div>
+ <h1 aria-label="${title(1)}">${[...title(1)].map((c,i)=>`<span aria-hidden="true" style="--i:${i}">${c}</span>`).join('')}<img class="stamp" src="${art('32-1')}" alt=""></h1>
+ <p>${d[2][1].replace('\n','<br>')}</p>
+ <div class="actions">${links(2,'步入香庭'+icon('long'),'entry')}<button class="tourBtn" data-tour="-1">${icon('cube')}三维漫游</button></div></div>
+ <button class="portal" data-go="2" aria-label="穿过花窗，查看叠院鸟瞰">
+ <div class="view"><img src="${art('cover1')}" alt="层叠灰瓦与莞香叶纹门楼" fetchpriority="high" draggable="false"></div>
+ <svg class="rim" viewBox="0 0 1000 1000" fill="none" aria-hidden="true" stroke="url(#gold)">
+ <use href="#petal" stroke-width="3"/><use href="#petal" stroke-width="1.3" transform="translate(-11 -11) scale(1.022)"/>
+ <use class="sheen" href="#petal" stroke="#fff4cb" stroke-width="4" stroke-dasharray="95 3200"/>
+ <g fill="#ffd799">${[0,90,180,270].map(a=>`<path transform="rotate(${a},500,500)" d="M500 -23L507 -7L500 9L493 -7Z"/>`).join('')}</g></svg></button>
+ <canvas class="incense"></canvas>`
+}
+const routes=[
+ 'M185 603V534L171 510V457H89V341H184V290H148L134 267V207H190L220 213H241V192H387V266L390 277H429V292H469V341H409V356H357L348 380 356 443H414V475L424 497V534H464V603',
+ 'M357 356L327 324 244 337V450L356 443H444L468 432M424 497L305 513 309 534 372 546 424 534',
+ 'M449 165V228L411 277 387 266 220 213 193 257 184 305 189 407 185 450 141 533H112M449 228L442 264 466 317 388 356 377 415V443L424 497'];
+const roomCoords=places.map((name,j)=>[78,24.6+7.14*j]);
+const tourBtn=(i=-1,label='三维漫游')=>`<button class="tourBtn" data-tour="${i}">${icon('cube')}${label}</button>`;
+function content(x){
+ const {n,p,l}=x,H=title(n),txt=k=>l.filter(item=>item[0]===k).map(item=>item[1]);
+ const caption=txt('图片说明');
+ function picture(i){
+   const [f,desc,w,h]=p[i];
+   let overlay='';
+   if(n===11)overlay=`<svg class="flow" aria-hidden="true" viewBox="28 85 841 550" preserveAspectRatio="none">${routes.map((route,k)=>`<path class="r${k}" d="${route}" pathLength="1"/>`).join('')}</svg>`;
+   if(n===9)overlay=roomCoords.map(([u,v],j)=>`<button class="pin" style="left:${u}%;top:${v}%" data-tour="${j}" aria-label="进入${places[j]}" title="${places[j]}"></button>`).join('');
+   return `<figure style="--w:${w};--h:${h};--order:${i}"><div class="mount"><button class="pic" data-pic="${i}" aria-label="放大 · ${desc}"><img src="${art(f)}" alt="${desc}" width="${w}" height="${h}" draggable="false"><span>${icon('zoom')}</span></button>${overlay}</div>${caption.length===p.length?`<figcaption>${caption[i]}</figcaption>`:''}</figure>`
+ }
+ const top=`<div class="kicker">${l[1][1]}</div><h2>${H}</h2>`;
+ const body=`<div class="bodycopy">${l.slice(2).map(([k,v])=>k==='正文'?`<p>${v.replaceAll('\n','')}</p>`:k==='Panel heading'?`<h3>${v}</h3>`:'').join('')}</div>`;
+ const visit=roomPages.indexOf(n);
+ const ent=visit>=0?tourBtn(visit,'进入'+(n===23?'文创区':places[visit])):[2,8,9,26,31].includes(n)?tourBtn():'';
+ if(n===1)return house();
+ if(n===32)return `<div class="farewell">${picture(0)}<div><h2>${H}</h2><p>${l[1][1]}<img class="stamp" alt="" src="${art('32-1')}"></p>${links(1,icon('replay')+'回到封面','tourBtn')}</div></div>`;
+ if(chapters.includes(n))return `<div class="engraving"><img src="${art(x.a)}" alt="">${n===3?picture(0):''}</div><canvas class="incense"></canvas><div class="master"><div class="number">${l[1][1]} <small>${l[2][1]}</small></div><h2>${H}</h2><p>${txt('正文')[0].replaceAll('\n','<br>')}</p><div class="actions">${links(n+1,['走进莞城','查看布局','进入序厅','查看模型'][chapters.indexOf(n)]+icon('long'),'entry')}${n===14?tourBtn(0):''}</div></div>`;
+ const many=`<div class="collection" style="--sum:${p.reduce((s,a)=>s+a[2]/a[3],0)}">${p.map((v,i)=>picture(i)).join('')}</div>`;
+ const switcher=n===11?`<div class="switcher">${['主线','休闲支线','服务线'].map((k,i)=>`<button data-line="${i}" aria-pressed="${i===0}">${k}</button>`).join('')}</div>`:'';
+ if(n===8)return `<div class="stack">${picture(0)}<div>${picture(1)}${picture(2)}</div></div><div class="copy">${top}${body}${ent}</div>`;
+ if(n===12)return `<div class="plate"><div>${top}</div><div class="palette"><div>${many}<p>${caption[0]}</p></div><div><h3>${txt('Panel heading')[0]}</h3><div class="samples">${x.c.map((c,i)=>`<button style="--tone:${c}" data-color="${c}" title="${c}">${txt('材料')[i]}</button>`).join('')}</div><p id="tone">${txt('正文')[0].replaceAll('\n','')}</p></div></div></div>`;
+ if([13,16].includes(n))return `${picture(0)}<div class="copy">${top}${picture(1)}${body}${ent}</div>`;
+ if(caption.length||n===31)return `<div class="plate"><div class="plateTitle"><div>${top}</div>${ent}</div>${many}${caption.length<p.length&&caption[0]?`<p>${caption[0]}</p>`:''}</div>`;
+ return `${n===23?many:picture(0)}<div class="copy">${top}${body}${switcher}${ent}</div>`;
+}
+function kind(n){
+  if(n===1)return 'home night';
+  if(chapters.includes(n))return 'chapter night';
+  if(n===32)return 'thanks night';
+  if([2,15,17,18,20,22,30].includes(n))return 'vista '+([2,18,22].includes(n)?'night':'');
+  if([4,8,9,10,11,13,16,19,23].includes(n))return 'split';
+  return 'gallery '+(n===31?'night':'');
+}
+
+// Each strand follows a moving curve, with a slower wave for the plume envelope.
+let mx=0,my=0;
+function plume(node){
+ cancelAnimationFrame(frame);
+ const c=node.querySelector('canvas.incense');if(!c)return;
+ const ctx=c.getContext('2d'),hero=node.classList.contains('home');
+ let seed=82,rand=()=>((seed=seed*16807%2147483647)/2147483647);
+ const dots=Array.from({length:hero?148:68},()=>[rand(),rand(),rand(),rand()]);
+ let last=-999;
+ function draw(t){
+   if(!node.isConnected||active!==node)return;
+   if(motion)frame=requestAnimationFrame(draw);
+   if(t-last<31||isOpen()&&motion)return;
+   last=t;
+   const d=Math.min(devicePixelRatio,1.65),w=c.clientWidth,h=c.clientHeight;
+   if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}
+   ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);ctx.globalCompositeOperation='lighter';
+   const time=t*.00046,low=w<720;
+   if(hero){
+     let g=ctx.createLinearGradient(0,0,w,0);
+     [[0,.28],[.16,.06],[.31,.18],[.5,.38],[.62,.2],[.73,.025],[.91,.23],[1,.45]].forEach(([x,a])=>g.addColorStop(x,'rgba(237,188,109,'+a+')'));
+     ctx.strokeStyle=g;
+     for(let k=0;k<38;k++){
+       const r=k/37;
+       ctx.lineWidth=k%8?.62:1.15;ctx.globalAlpha=k%8?.42:.67;
+       ctx.beginPath();
+       for(let j=0;j<=148;j++){
+         const u=j/148,a=2*Math.PI*u;
+         const y=(low?.62:.797)+.034*Math.sin(a*1.25+time*.56)+.043*Math.sin(a*2.35+time*.8+1.48*r)+.056*Math.sin(a*1.7-time*.54+.8*r)
+          +.11*(r-.5)*Math.cos(4*a+time*.38+r*.7)-.16*u**4-.13*Math.sin(u*3.8+4)*u;
+         ctx.lineTo(u*w,y*h);
+       }
+       ctx.stroke();
+     }
+   }
+   for(let [a,b,k,q] of dots){
+     const x=(a+.012*Math.sin(time*(.4+q)+b*7)+mx*.011*k)*w, y=(1+(b-time*(.012+.014*q))%1)%1*h;
+     const alpha=(.36+.31*Math.sin(1.4*time+k*25)+.14*q);
+     ctx.globalAlpha=alpha;ctx.fillStyle='#ffcc77';ctx.beginPath();ctx.arc(x,y,.36+k*k*1.22,0,7);ctx.fill();
+     if(k>.75){ctx.globalAlpha=alpha*.14;ctx.beginPath();ctx.arc(x,y,k*4,0,7);ctx.fill()}
+   }
+ }
+ draw(0);
+}
+function setMotion(value){
+ motion=value;document.body.classList.toggle('still',!motion);
+ const b=$('motion');b.setAttribute('aria-pressed',String(value));b.title=value?'关闭动效':'开启动效';b.setAttribute('aria-label',b.title);
+ if(!value){$('reel').replaceChildren();stage.getAnimations({subtree:true}).forEach(a=>{if(a.effect?.getTiming().iterations!==Infinity)a.finish()});}
+ if(active){plume(active);if(value)warm(page+1)}
+}
+const clips={};
+function warm(n){
+ const x=deck[n-1];if(!x||navigator.connection?.saveData)return;
+ [x.a,...x.p.map(v=>v[0])].filter(Boolean).forEach(f=>{let im=new Image;im.src=art(f)});
+ if(motion&&movies.includes(n)&&!clips[n]){
+   const vid=document.createElement('video');vid.muted=true;vid.defaultMuted=true;vid.playsInline=true;vid.preload='auto';vid.src='gx/film/'+n+'.mp4';clips[n]=vid;
+ }
+}
+function transition(old,next,from,n,token){
+ const reel=$('reel');reel.replaceChildren();
+ const remove=()=>old?.remove();
+ if(!motion||!old){remove();return}
+ const ease='cubic-bezier(.71,0,.17,1)',ease2='cubic-bezier(.18,.82,.22,1)';
+ const curtain=from===1&&n===2,chapterJump=chapters.includes(n)||n===32;
+ const vid=n===from+1?clips[n]:null;
+ const film=vid&&vid.readyState>=2;
+ const dur=film?Math.min(vid.duration*1000,1800):curtain?1340:chapterJump?1040:660;
+ const delay=film?dur-510:curtain?580:0;
+ if(film){
+   reel.append(vid);vid.currentTime=0;vid.play().catch(()=>vid.remove());
+   const cut=vid.animate([{opacity:0,clipPath:'inset(0 42%)'},{opacity:1,clipPath:'inset(0 0%)',offset:.18},{opacity:1,clipPath:'inset(0 0%)',offset:.71},{opacity:0,clipPath:'inset(0 0%)'}],{duration:dur,easing:'linear',fill:'both'});
+   cut.onfinish=()=>{if(token===seq){vid.pause();vid.remove()}};
+ }
+ old.style.zIndex=2;old.style.pointerEvents='none';old.setAttribute('inert','');
+ next.style.zIndex=1;
+ if(curtain){
+   const gate=old.querySelector('.portal');
+   const flash=document.createElement('div');flash.className='flare';reel.append(flash);
+   const r=gate.getBoundingClientRect(),cx=r.left+r.width*.5,cy=r.top+r.height*.5;
+   for(let i=0;i<72;i++){
+     const a=i*2.4,sz=r.width*(.39+.11*Math.random()),x=Math.cos(a),y=Math.sin(a);
+     const mote=document.createElement('b');flash.append(mote);
+     mote.style.left=(cx+sz*x)+'px';mote.style.top=(cy+sz*y)+'px';
+     mote.animate([{transform:'scale(.5)'},{transform:'translate('+Math.round(x*innerWidth*.61)+'px,'+Math.round(y*innerHeight*.61)+'px) scale(2.7)'}],{duration:800+Math.random()*380,easing:'ease-in',fill:'both'});
+   }
+   flash.animate([{opacity:0},{opacity:.12,offset:.4},{opacity:.92,offset:.66},{opacity:0}],{duration:1250,easing:'linear'}).onfinish=()=>flash.remove();
+   gate.animate([{transform:'scale(1)'},{transform:'scale(1.1)',offset:.22},{transform:'translate('+(innerWidth/2-cx)+'px,'+(innerHeight*.49-cy)+'px) scale(3.4) translate(-7%,-12%)'}],{duration:1240,easing:'cubic-bezier(.54,.06,.36,1)',fill:'both'});
+   old.querySelector('.master').animate([{opacity:1},{transform:'translateX(-12%)',opacity:0}],{duration:400,fill:'both'});
+   old.animate([{opacity:1},{opacity:1,offset:.58},{opacity:0,offset:.76},{opacity:0}],{duration:1260,fill:'forwards'}).onfinish=remove;
+ }else{
+   old.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:from<n?'scale(1.08)':'scale(.95)'}],{duration:film?410:dur*.85,easing:ease,fill:'both'}).onfinish=remove;
+ }
+ if(chapterJump||!film&&!curtain){
+   const dx=n>from?'0%':'100%';
+   next.animate([{clipPath:chapterJump?'circle(0% at 68% 50%)':`polygon(${dx} 0%,${dx} 0%,${dx} 100%,${dx} 100%)`},
+   {clipPath:chapterJump?'circle(128% at 68% 50%)':'polygon(0% 0%,100% 0%,100% 100%,0% 100%)'}],{duration:dur*.94,easing:ease});
+ }
+ all('figure,.copy,.plateTitle,.master,.engraving,.farewell>div,.plate>.collection+p',next).forEach((el,i)=>{
+   const pict=el.matches('figure,.engraving');
+   el.animate([{opacity:pict?.66:0,transform:pict?'scale(1.087)':'translateY(38px)'},{opacity:1,transform:'none'}],{delay:delay+Math.min(i*85,270),duration:pict?1250:825,easing:ease2,fill:'backwards'});
+ });
+}
+function go(n,history=true){
+ if(!n||n<1||n>32||page===n)return;
+ const old=active,from=page;page=n;seq++;fitMount.disconnect();
+ for(const item of all('article',stage))if(item!==old)item.remove();
+ const next=document.createElement('article');active=next;next.className='p'+n+' '+kind(n);
+ next.innerHTML=content(deck[n-1]);next.setAttribute('aria-label',title(n));
+ stage.append(next);all('.mount',next).forEach(m=>{fitMount.observe(m);m.querySelector('img').addEventListener('load',()=>{if(active===next){fitMount.unobserve(m);fitMount.observe(m)}})});next.scrollTop=0;next.dataset.line='0';
+ document.body.classList.toggle('night',next.classList.contains('night'));
+ $('shell').dataset.page=n;
+ $('counter').firstElementChild.textContent=pad(n);$('prev').disabled=n===1;
+ $('next').innerHTML=icon(n===32?'replay':'right');$('next').title=n===32?'回到封面':'下一页';$('next').setAttribute('aria-label',$('next').title);
+ all('[data-go]',$('track')).forEach((b,i)=>{b.classList.toggle('past',i+1<n);b.classList.toggle('here',i+1===n)});
+ all('[data-go]',$('chapters')).forEach(b=>b.classList.toggle('here',n!==32&&+b.dataset.go===chapter(n)));
+ all('[data-go]',menu).forEach(b=>b.classList.toggle('here',n===+b.dataset.go));
+ if(history)window.history.replaceState(null,'','#'+pad(n));
+ document.title=title(n)+(n===1?' · 莞香文化展馆设计':' · 莞香入庭');$('announce').textContent=`第 ${n} 页，${title(n)}`;
+ transition(old,next,from,n,seq);plume(next);
+ if(n===1)warm(2);else setTimeout(()=>{if(page===n)warm(n+1)},220);
+}
+function line(k){
+  active.dataset.line=k;
+  all('[data-line]',active).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.line===k)));
+  const r=active.querySelector('.r'+k);if(motion)r.animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:2400,easing:'ease-in-out'});
+}
+const photo=$('photo'),big=photo.querySelector('img');
+let pic=0,z=1,ox=0,oy=0,pointers=new Map,dist;
+function magnify(val=1,x=0,y=0){
+ const scale=clamp(val,1,6),dw=photo.clientWidth,dh=photo.clientHeight;
+ ox=ox*scale/z+x*(1-scale/z);oy=oy*scale/z+y*(1-scale/z);z=scale;
+ const fit=Math.min(dw/(big.naturalWidth||1),dh/(big.naturalHeight||1));
+ const limitX=Math.max(0,(fit*big.naturalWidth*z-dw)/2),limitY=Math.max(0,(fit*big.naturalHeight*z-dh)/2);
+ ox=clamp(ox,-limitX,limitX);oy=clamp(oy,-limitY,limitY);
+ big.style.transform=`translate(${ox}px,${oy}px) scale(${z})`;
+ $('fit').textContent=Math.round(100*z)+'%';$('minus').disabled=z===1;$('plus').disabled=z===6;
+}
+function showPic(index){
+ const images=deck[page-1].p,count=page===32?1:images.length;
+ pic=(index+count)%count;const [f,name]=images[pic];
+ if(!viewer.open)viewer.showModal();
+ $('imageTitle').textContent=(count>1?pad(pic+1)+' / '+pad(count)+'　':'')+(page===12?'取色参考 · '+(pic+1):name);
+ $('backPic').hidden=$('morePic').hidden=count===1;
+ big.alt=name;big.onload=()=>magnify(1);big.src=art(f);magnify(1);
+}
+function scaleAround(e,s){let r=photo.getBoundingClientRect();magnify(s,e.clientX-r.x-r.width/2,e.clientY-r.y-r.height/2)}
+photo.onwheel=e=>{e.preventDefault();scaleAround(e,z*Math.exp(-.0018*e.deltaY))};
+photo.ondblclick=e=>scaleAround(e,z>1?1:2.5);
+function distance(){let [a,b]=pointers.values();return Math.hypot(a[0]-b[0],a[1]-b[1])}
+photo.onpointerdown=e=>{photo.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);if(pointers.size===2)dist=distance()};
+photo.onpointermove=e=>{let a=pointers.get(e.pointerId);if(!a)return;pointers.set(e.pointerId,[e.clientX,e.clientY]);
+ if(pointers.size===2){const d=distance();magnify(z*d/Math.max(1,dist));dist=d}else{ox+=e.clientX-a[0];oy+=e.clientY-a[1];magnify(z)}};
+photo.onlostpointercapture=e=>pointers.delete(e.pointerId);
+$('fit').onclick=()=>magnify(1);$('plus').onclick=()=>magnify(z*1.55);$('minus').onclick=()=>magnify(z/1.55);
+$('backPic').onclick=()=>showPic(pic-1);$('morePic').onclick=()=>showPic(pic+1);
+
+let control,worldState,boot;
+const stops=$('stops');
+stops.innerHTML=roomNames.map((v,i)=>`<button data-stop="${i}">${v}</button>`).join('');
+function syncMap({s,end,step,play,air,x,z,head}){
+ const prev=worldState;
+ worldState={s,end,step,play,air};
+ $('seek').value=Math.round(s/end*10000);
+ $('marker').setAttribute('transform',`translate(${x},${-z}) rotate(${head*180/Math.PI})`);
+ if(prev&&prev.step===step&&prev.play===play&&prev.air===air)return;
+ $('play').innerHTML=play?icon('pause')+'暂停':icon('play')+(s<=.01||s>=end?'出发':'继续');
+ $('bird').innerHTML=icon('cube')+(air?'步行':'鸟瞰');
+ $('tip').textContent=air?'拖动旋转 · 滚轮缩放':'拖动环视 · 滚轮前行';
+ $('toScene').textContent=air?'查看平面':'回到图文';
+ $('roomTitle').textContent=air?'全馆鸟瞰':pad(step+1)+'　'+places[step];
+ all('button',stops).forEach((b,i)=>b.classList.toggle('here',i===step&&!air));
+ $('lastStop').disabled=step===0;$('nextStop').disabled=step===9;
+}
+function loadEngine(){
+ if(!boot)boot=new Promise((ok,fail)=>{
+   if(window.makeWalk)return ok();
+   const script=document.createElement('script');script.src='gx/walk.js';script.onload=ok;script.onerror=fail;document.head.append(script);
+ });
+ return boot;
+}
+function lost(){
+ control=null;boot=null;worldState=null;
+ $('navigator').hidden=true;$('wait').hidden=false;
+ $('wait').innerHTML=`<p>当前设备未能开启实时三维。</p><button id="retry">重新载入</button><button id="fallback">按图游园</button>`;
+ $('retry').onclick=()=>tour(-1);$('fallback').onclick=()=>{walk.close();go(14)};
+}
+async function tour(i=-1){
+ if(menu.open)menu.close();
+ if(!walk.open)walk.showModal();
+ if(!control){
+  $('wait').textContent='正在载入三维展馆…';$('wait').hidden=false;
+  try{
+   await loadEngine();
+   if(!walk.open)return;
+   control=await makeWalk($('world'),syncMap,lost);
+   if(!walk.open)return;
+  }catch(e){console.warn('三维视窗不可用',e);lost();return}
+ }
+ $('navigator').hidden=false;$('wait').hidden=true;
+ control('start',i);
+}
+walk.onclose=()=>{control?.('close');$('navigator').hidden=true};
+$('play').onclick=()=>control?.('go');$('bird').onclick=()=>control?.('view');
+$('seek').oninput=e=>control?.('seek',Number(e.target.value)/10000);
+$('lastStop').onclick=()=>control?.('jump',worldState.step-1);
+$('nextStop').onclick=()=>control?.('jump',worldState.step+1);
+$('toScene').onclick=()=>{walk.close();go(worldState.air?9:roomPages[worldState.step])};
+$('walkKey').onclick=()=>tour(roomPages.indexOf(page));
+$('counter').onclick=$('directory').onclick=showMenu;
+$('prev').onclick=()=>go(page-1);$('next').onclick=()=>go(page===32?1:page+1);
+$('motion').onclick=()=>setMotion(!motion);
+$('full').onclick=async()=>{
+ try{
+ if(document.fullscreenElement)await document.exitFullscreen();
+ else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();
+ else document.body.classList.toggle('focus');
+ }catch{document.body.classList.toggle('focus')}
+ syncFull();
+};
+function syncFull(){
+ const fullscreen=!!document.fullscreenElement||document.body.classList.contains('focus');
+ $('full').innerHTML=icon(fullscreen?'out':'full');$('full').title=fullscreen?'退出全屏':'全屏';$('full').setAttribute('aria-label',$('full').title)
+}
+document.onfullscreenchange=syncFull;
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const d=b.dataset;
+ if(d.close!==undefined)b.closest('dialog').close();
+ if(d.go){if(menu.open)menu.close();go(+d.go)}
+ if(d.pic!==undefined)showPic(+d.pic);
+ if(d.tour!==undefined)tour(+d.tour);
+ if(d.stop!==undefined)control?.('jump',+d.stop);
+ if(d.line!==undefined)line(d.line);
+ if(d.color){
+   all('.samples button').forEach(el=>{el.classList.toggle('selected',el===b);el.querySelector('small')?.remove()});
+   b.insertAdjacentHTML('beforeend','<small>'+d.color+'</small>');
+ }
+});
+document.onkeydown=e=>{
+ if(e.altKey||e.metaKey||e.ctrlKey)return;
+ const k=e.key;
+ if(k==='Escape'){if(!isOpen()){document.body.classList.remove('focus');syncFull()}return}
+ if(k===' '&&e.target.closest('button')&&e.target.matches(':focus-visible'))return;
+ if(menu.open)return;
+ if(viewer.open){if(k==='ArrowRight')showPic(pic+1);if(k==='ArrowLeft')showPic(pic-1);if(k==='+')magnify(z*1.5);if(k==='-')magnify(z/1.5);return}
+ if(walk.open){
+   if(e.target.tagName==='INPUT'||!control||!worldState)return;
+   if(k===' '){e.preventDefault();control('go')}
+   if(k==='ArrowRight'||k==='ArrowLeft')control('jump',worldState.step+(k==='ArrowRight'?1:-1));
+   if(k==='ArrowUp'||k==='ArrowDown')control('seek',(worldState.s+(k==='ArrowUp'?1:-1))/worldState.end);
+   return;
+ }
+ if(k.toLowerCase()==='f')return $('full').click();
+ if(k.toLowerCase()==='m')return showMenu();
+ if(k.toLowerCase()==='t')return tour(roomPages.indexOf(page));
+ if(k==='Home')go(1);if(k==='End')go(32);
+ const f=['ArrowRight','ArrowDown','PageDown',' '].includes(k);
+ const b=['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k);
+ if(f||b){e.preventDefault();if(!e.repeat)go(page+(f?1:-1))}
+};
+let lastWheel=0,sum=0,prevTime=0,touch;
+stage.addEventListener('wheel',e=>{
+ if(isOpen()||e.ctrlKey)return;
+ let dy=e.deltaY,t=performance.now();
+ if(active.scrollHeight>active.clientHeight+3&&((dy>0&&active.scrollTop+active.clientHeight<active.scrollHeight-2)||(dy<0&&active.scrollTop>1)))return;
+ e.preventDefault();if(t-prevTime>150)sum=0;
+ const gap=t-prevTime;prevTime=t;
+ if(t-lastWheel<870||gap<85&&Math.abs(dy)<6)return;
+ sum+=e.deltaMode?dy*30:dy;
+ if(Math.abs(sum)>42){go(page+Math.sign(sum));sum=0;lastWheel=t}
+},{passive:false});
+stage.addEventListener('touchstart',e=>{touch=e.touches.length===1?e.touches[0]:null},{passive:true});
+stage.addEventListener('touchend',e=>{if(!touch||e.touches.length)return;
+ const dx=touch.clientX-e.changedTouches[0].clientX,dy=touch.clientY-e.changedTouches[0].clientY;
+ if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.4)go(page+Math.sign(dx));
+ else if(active.scrollHeight<=active.clientHeight+2&&Math.abs(dy)>70&&Math.abs(dx)<40)go(page+Math.sign(dy));
+ touch=null},{passive:true});
+document.addEventListener('pointermove',e=>{
+ if(!motion||page!==1||isOpen()||e.pointerType!=='mouse')return;
+ mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;active.style.setProperty('--dx',mx*12+'px');active.style.setProperty('--dy',my*10+'px');
+});
+function route(){
+ const id=location.hash.slice(1);
+ const extra={film:'watch.html',album:'downloads/guanxiang-a5-album.pdf',board:'assets/guanxiang-board-preview.jpg'};
+ if(Object.hasOwn(extra,id)){location.replace(extra[id]);return}
+ if(isOpen())isOpen().close();
+ go(+id>=1&&+id<=32&&Number.isInteger(+id)?+id:1,false);
+ if(id==='walk')tour(-1)
+}
+window.addEventListener('hashchange',route);setMotion(motion);route();
+window.addEventListener('resize',()=>{if(!motion)plume(active);if(viewer.open)magnify()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&walk.open&&worldState?.play)control?.('go',false)});
