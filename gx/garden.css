@@ -1,4 +1,4 @@
-@font-face{font-family:Garden;src:url(garden.woff2?v=165) format("woff2");font-weight:400 800;font-display:swap}
+@font-face{font-family:Garden;src:url(garden.woff2?v=166) format("woff2");font-weight:400 800;font-display:swap}
 :root{--pine:#082f27;--deep:#04261f;--ink:#173a31;--paper:#faf6eb;--gold:#e9c489;--side:4.05vw;--serif:Garden,"Songti SC",STSong,SimSun,serif;--sans:"Microsoft YaHei","PingFang SC",sans-serif;--bar:clamp(68px,10.2dvh,102px);--base:clamp(68px,10.3dvh,100px);--ease:cubic-bezier(.17,.77,.16,1);--line:rgba(205,168,105,.33);--ivory:#fff4d9;--title:clamp(34px,min(4.1vw,7.5dvh),90px)}
 *{box-sizing:border-box}
 body,html,h1,h2,h3,figure,p{margin:0}
@@ -627,3 +627,49 @@ article[data-leaving]{pointer-events:none}
  .contexts figure{height:min(26vw,14dvh)}
 }
 
+
+.closing,.closingLinks,.showCode,#scan[open]{display:flex;align-items:center;justify-content:center}
+.closing{gap:clamp(60px,10vw,235px);padding:0 0 .9dvh}
+.gratitude{min-width:0}
+.closingLinks{gap:1.7em;margin-top:1.2dvh;font-size:clamp(14px,1.1vw,22px)}
+.closingLinks .tourBtn{font-size:inherit;letter-spacing:.08em}
+.openTour{font-weight:600;color:var(--ivory);letter-spacing:.08em;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:.38em;min-height:42px}
+.openTour:hover,.showCode:hover,.showCode:focus-visible{color:var(--gold)}
+.showCode{flex-direction:column;gap:.82dvh;flex-shrink:0;letter-spacing:.09em;font-weight:600;font-size:clamp(14px,1.2vw,24px);cursor:zoom-in}
+.tourCode{display:block;width:clamp(153px,min(23dvh,18vw),360px);height:auto;aspect-ratio:1;background:white;image-rendering:pixelated}
+.showCode:hover img,.showCode:focus-visible img{outline:1px solid var(--gold);outline-offset:4px}
+#scan[open]{flex-direction:column;gap:2dvh;background:radial-gradient(ellipse at top right,#124538,#04271f);font-size:clamp(16px,1.5vw,26px)}
+#scan img{width:min(84vw,calc(90dvh - var(--bar) - 54px),1020px)}
+@media(max-aspect-ratio:11/10) and (min-height:520px){
+ .thanks{justify-content:center}
+ .thanks .farewell{gap:clamp(16px,3dvh,36px);width:100%}
+ .closing{flex-direction:column;gap:2.6dvh;padding:0}
+ .closingLinks{margin:0;font-size:clamp(14px,3.6vw,20px)}
+ .showCode{font-size:clamp(14px,3.9vw,20px)}
+ .showCode .tourCode{width:min(49vw,25dvh,285px)}
+ .farewell .gratitude p{margin:.45dvh auto}
+}
+@media(max-aspect-ratio:11/10) and (min-height:520px) and (max-height:690px){
+ .thanks .farewell,.closing{gap:1.6dvh}
+ .showCode .tourCode{width:min(43vw,23dvh)}
+ .farewell .gratitude h2{font-size:clamp(28px,5.7dvh,38px)}
+}
+@media(max-height:560px) and (orientation:landscape){
+ .closing{gap:9vw;padding:0}
+ .closingLinks{margin:0;font-size:13px;gap:1.3em}
+ .closingLinks .tourBtn,.closingLinks .openTour{min-height:32px}
+ .showCode{font-size:12px;gap:3px}
+ .showCode .tourCode{width:136px}
+}
+@media(min-height:430px) and (max-height:560px) and (orientation:landscape){
+ .showCode .tourCode{width:153px}
+}
+@media(max-width:580px) and (max-height:519px){
+ .closing{gap:4vw}
+ .closingLinks{font-size:12px;gap:1em}
+ .farewell .gratitude p{font-size:12px}
+ .farewell .gratitude h2{font-size:clamp(19px,5vw,30px)}
+ .showCode .tourCode{width:clamp(100px,23vw,130px)}
+ .showCode{font-size:11px;letter-spacing:0}
+}
+@media(prefers-reduced-motion:reduce){#scan[open]{animation:none}}

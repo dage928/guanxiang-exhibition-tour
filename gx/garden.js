@@ -30,7 +30,8 @@ $('chapters').innerHTML=chapters.map((n,i)=>links(n,`<small>${'壹贰叁肆'[i]}
 $('track').innerHTML=deck.map(x=>`<button data-go="${x.n}" title="${pad(x.n)}　${title(x.n)}" aria-label="${pad(x.n)} ${title(x.n)}" class="${chapters.includes(x.n)?'node':''}"><b></b></button>`).join('');
 const menuItem=n=>links(n,`<em>${pad(n)}</em><span>${title(n)}</span>`);
 $('menuList').innerHTML=`<div class="leads">${[1,2,36].map(menuItem).join('')}</div>`+chapters.map((n,i)=>`<section>${links(n,`<small>${'壹贰叁肆'[i]}</small>${title(n)}`,'ch')}`+deck.slice(n,(chapters[i+1]||deck.length)-1).map(x=>menuItem(x.n)).join('')+'</section>').join('');
-$('extra').innerHTML=`<button data-tour="-1">${icon('cube')} 模型导览</button><a href="interior/?room=MAIN">影像环游 ↗</a><a href="assets/guanxiang-board-preview.jpg">完整展板 ↗</a><a href="downloads/guanxiang-a5-album.pdf">项目画册 ↗</a>`;
+$('extra').innerHTML=`<button data-tour="-1">${icon('cube')} 模型导览</button><button type="button" aria-haspopup="dialog" data-qr>展馆二维码</button><a href="interior/?room=MAIN">影像环游 ↗</a><a href="assets/guanxiang-board-preview.jpg">完整展板 ↗</a><a href="downloads/guanxiang-a5-album.pdf">项目画册 ↗</a>`;
+function showCode(){if(!$('scan').open)$('scan').showModal()}
 function showMenu(){menu.showModal();$('menuList').scrollTop=0}
 function house(){
  const d=deck[0].l;
@@ -77,7 +78,15 @@ function content(x){
     <p class="school">${txt('研学对象')[0]}</p></section>`;
  }
  if(n===1)return house();
- if(n===36)return `<div class="farewell">${picture(0)}<div><h2>${H}</h2><p>${l[1][1]}<img class="stamp" alt="" src="${art('32-1')}"></p>${links(1,icon('replay')+'回到封面','tourBtn')}</div></div>`;
+ if(n===36)return `<div class="farewell">${picture(0)}
+  <div class="closing">
+   <div class="gratitude"><h2>${H}</h2><p>${l[1][1]}<img class="stamp" alt="" src="${art('32-1')}"></p>
+    <div class="closingLinks">${$('scan').querySelector('a').outerHTML}${links(1,icon('replay')+'回到封面','tourBtn')}</div>
+   </div>
+   <button class="showCode" type="button" data-qr aria-label="放大二维码，${l[2][1]}" aria-haspopup="dialog" title="放大二维码">
+    ${$('scan').querySelector('img').outerHTML}<span>${l[2][1]}</span>
+   </button>
+  </div></div>`;
  if(chapters.includes(n))return `<div class="engraving"><img src="${art(x.a)}" alt="">${n===3?picture(0):''}</div><canvas class="incense"></canvas><div class="master"><div class="number">${l[1][1]} <small>${l[2][1]}</small></div><h2>${H}</h2><p>${txt('正文')[0].replaceAll('\n','<br>')}</p><div class="actions">${links(n+1,['走进莞城','查看布局','进入序厅','查看模型'][chapters.indexOf(n)]+icon('long'),'entry')}${n===18?tourBtn(0):''}</div></div>`;
  const many=`<div class="collection" style="--sum:${p.reduce((s,a)=>s+a[2]/a[3],0)}">${p.map((v,i)=>picture(i)).join('')}</div>`;
  const switcher=n===15?`<div class="switcher">${['主线','休闲支线','服务线'].map((k,i)=>`<button data-line="${i}" aria-pressed="${i===0}">${k}</button>`).join('')}</div>`:'';
@@ -337,6 +346,7 @@ document.onfullscreenchange=syncFull;
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  const d=b.dataset;
+ if(d.qr!==undefined)return showCode();
  if(d.overview!==undefined)switchLead();
  if(d.close!==undefined)b.closest('dialog').close();
  if(d.go){if(menu.open)menu.close();go(+d.go)}
@@ -359,7 +369,7 @@ document.onkeydown=e=>{
  if(e.target.matches('.object input')&&k!=='Escape')return;
  if(k==='Escape'){if(!isOpen()){document.body.classList.remove('focus');syncFull()}return}
  if(k===' '&&e.target.closest('button')&&e.target.matches(':focus-visible'))return;
- if(menu.open)return;
+ if(menu.open||$('scan').open)return;
  if(viewer.open){if(k==='ArrowRight')showPic(pic+1);if(k==='ArrowLeft')showPic(pic-1);if(k==='+')magnify(z*1.5);if(k==='-')magnify(z/1.5);return}
  if(walk.open)return;
  if(k.toLowerCase()==='f')return $('full').onclick();
