@@ -1,4 +1,4 @@
-@font-face{font-family:Garden;src:url(garden.woff2?v=171) format("woff2");font-weight:400 800;font-display:swap}
+@font-face{font-family:Garden;src:url(garden.woff2?v=172) format("woff2");font-weight:400 800;font-display:swap}
 :root{--pine:#082f27;--deep:#04261f;--cover:radial-gradient(ellipse at 65% 48%,#164b39 0,#082f27 45%,#031f1c 98%);--ink:var(--ivory);color-scheme:dark;--gold:#e9c489;--side:4.05vw;--serif:Garden,"Songti SC",STSong,SimSun,serif;--sans:"Microsoft YaHei","PingFang SC",sans-serif;--bar:clamp(68px,10.2dvh,102px);--base:clamp(68px,10.3dvh,100px);--ease:cubic-bezier(.17,.77,.16,1);--line:rgba(205,168,105,.33);--ivory:#fff4d9;--title:clamp(34px,min(4.1vw,7.5dvh),90px)}
 *{box-sizing:border-box}
 body,html,h1,h2,h3,figure,p{margin:0}
@@ -790,3 +790,36 @@ article[data-leaving]{pointer-events:none}
  .farewell .tourBtn,.farewell .openTour{min-height:25px}
 }
 @media(prefers-reduced-motion:reduce){.filmStart .still,.filmSign{transition:none}}
+
+.expo .exhibition{width:100%;display:flex;align-items:center;justify-content:center;gap:clamp(28px,4vw,95px)}
+.expoPhotos{display:flex;gap:clamp(10px,1.6vw,40px);align-items:flex-start;flex:none}
+.expoPhotos figure{--ph:min(68dvh,39.4vw);width:calc(var(--ph) * var(--w) / var(--h));gap:clamp(8px,1.5dvh,22px);align-items:flex-start}
+.expoPhotos .mount{flex:none;box-shadow:0 8px 30px #00140e3b}
+.expoPhotos .pic img{object-fit:contain}
+.expoPhotos figcaption{display:flex;align-items:center;color:var(--ivory);font-size:clamp(14px,min(1.18vw,2.3dvh),28px);line-height:1.4;letter-spacing:.1em}
+.expoPhotos figcaption:before{content:'01';font-size:.92em;color:var(--accent);font-variant-numeric:tabular-nums;border-right:1px solid var(--line);padding-right:.85em;margin-right:.85em;line-height:1}
+.expoPhotos figure+figure figcaption:before{content:'02'}
+.expo .copy{max-width:28vw;padding:0}
+.expo .copy h2{white-space:nowrap;margin-bottom:2.8dvh}
+.expo .copy .tourBtn{margin-top:3.4dvh}
+.expo .tourBtn .icon{width:1.08em;height:1.08em}
+.expo .tourBtn:hover .icon{transform:translateX(2px)}
+@media(max-aspect-ratio:11/10) and (min-height:520px){
+ .expo .exhibition{flex-direction:column-reverse;gap:min(4.1dvh,6vw);margin:auto}
+ .expo .copy{max-width:100%;width:100%;flex:none;display:grid;grid-template-columns:1fr auto;align-items:center}
+ .expo .copy .kicker{grid-column:1/-1}
+ .expo .copy h2{margin:0}
+ .expo .copy .tourBtn{grid-column:2;grid-row:2;margin:0;min-height:36px;font-size:clamp(13px,3vw,19px)}
+ .expo .bodycopy{grid-column:1/-1;margin-top:1.7dvh;max-width:40em}
+ .expoPhotos{gap:3vw}
+ .expoPhotos figure{--ph:min(50dvh,57.5vw)}
+ .expoPhotos figcaption{font-size:clamp(13px,3.3vw,22px);letter-spacing:.04em}
+ .expoPhotos figcaption:before{margin-right:.55em;padding-right:.55em}
+}
+@media(max-height:519px){
+ .expoPhotos figure{--ph:min(59dvh,38vw)}
+ .expoPhotos figcaption{font-size:clamp(11px,3.1dvh,15px)}
+ .expo .copy{max-width:34vw}
+ .expo .copy h2,.expo .copy .tourBtn{margin:1dvh 0}
+}
+

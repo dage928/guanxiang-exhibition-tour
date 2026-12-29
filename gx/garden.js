@@ -13,7 +13,7 @@ const icons={
  long:'M1 12h34l-7-6'};
 const icon=k=>`<svg class="icon" viewBox="0 0 ${k==='long'?36:24} 24" aria-hidden="true"><path d="${icons[k]}"/></svg>`;
 all('[data-icon]').forEach(b=>b.insertAdjacentHTML('afterbegin',icon(b.dataset.icon)));
-const chapters=[3,11,18,29],roomPages=[19,20,21,22,24,25,26,27,27,36],roomNames=['序厅','寻香','识香','品香','闻香','工坊','回廊','文创','咖啡','尾厅'];
+const chapters=[3,11,18,29],roomPages=[19,20,21,22,24,25,26,27,27,deck.length],roomNames=['序厅','寻香','识香','品香','闻香','工坊','回廊','文创','咖啡','尾厅'];
 const places=['序厅','寻香展厅','识香展厅','品香主厅','闻香空间','传香工坊','香庭回廊','文创陈列','庭院咖啡','尾厅出口'];
 const title=n=>deck[n-1].l[0][1],chapter=n=>chapters.filter(x=>x<=n).at(-1);
 const fitMount=new ResizeObserver(list=>{for(const {target,contentRect:r} of list){
@@ -30,10 +30,10 @@ const links=(n,label,cl='')=>`<button data-go="${n}" class="${cl}">${label}</but
 $('chapters').innerHTML=chapters.map((n,i)=>links(n,`<small>${'壹贰叁肆'[i]}</small>${title(n)}`)).join('');
 $('track').innerHTML=deck.map(x=>`<button data-go="${x.n}" title="${pad(x.n)}　${title(x.n)}" aria-label="${pad(x.n)} ${title(x.n)}" class="${chapters.includes(x.n)?'node':''}"><b></b></button>`).join('');
 const menuItem=n=>links(n,`<em>${pad(n)}</em><span>${title(n)}</span>`);
-$('menuList').innerHTML=`<div class="leads">${[1,2,36].map(menuItem).join('')}</div>`+chapters.map((n,i)=>`<section>${links(n,`<small>${'壹贰叁肆'[i]}</small>${title(n)}`,'ch')}`+deck.slice(n,(chapters[i+1]||deck.length)-1).map(x=>menuItem(x.n)).join('')+'</section>').join('');
+$('menuList').innerHTML=`<div class="leads">${[1,2,deck.length].map(menuItem).join('')}</div>`+chapters.map((n,i)=>`<section>${links(n,`<small>${'壹贰叁肆'[i]}</small>${title(n)}`,'ch')}`+deck.slice(n,(chapters[i+1]||deck.length)-1).map(x=>menuItem(x.n)).join('')+'</section>').join('');
 $('extra').innerHTML=`<button data-tour="-1">${icon('cube')} 模型导览</button><button type="button" aria-haspopup="dialog" data-qr>展馆二维码</button><a href="interior/?room=MAIN">影像环游 ↗</a><a href="assets/guanxiang-board-preview.jpg">完整展板 ↗</a><a href="downloads/guanxiang-a5-album.pdf">项目画册 ↗</a>`;
 function showCode(){pauseFilm();if(!$('scan').open)$('scan').showModal()}
-const lastItem=menu.querySelector('[data-go="36"] span');
+const lastItem=menu.querySelector('[data-go="'+deck.length+'"] span');
 lastItem.textContent='致谢与成果短片';
 function showMenu(){pauseFilm();menu.showModal();$('menuList').scrollTop=0}
 function house(){
@@ -83,7 +83,9 @@ function content(x){
     <p class="school">${txt('研学对象')[0]}</p></section>`;
  }
  if(n===1)return house();
- if(n===36)return `<div class="farewell" data-fd-id="farewell">${closingFilm(p[0])}
+ if(n===36)return `<section class="exhibition" aria-label="${H}"><div class="expoPhotos">${picture(0)}${picture(1)}</div>
+   <div class="copy">${top}${body}${links(deck.length,icon('play')+'观看成果短片','tourBtn')}</div></section>`;
+ if(n===deck.length)return `<div class="farewell" data-fd-id="farewell">${closingFilm(p[0])}
   <div class="closing">
    <div class="gratitude" data-fd-id="gratitude"><h2 data-fd-id="closing-title">${H}</h2><p>${l[1][1]}<img class="stamp" alt="" src="${art('32-1')}"></p>
     <div class="closingLinks">${$('scan').querySelector('a').outerHTML}${links(1,icon('replay')+'回到封面','tourBtn')}</div>
@@ -107,7 +109,8 @@ function kind(n){
  if(n===10)return 'vision';
  if(n===12||n>=29&&n<=35)return n===29?'modelPage chapter':'modelPage';
  if(chapters.includes(n))return 'chapter';
- if(n===36)return 'thanks';
+ if(n===36)return 'expo';
+ if(n===deck.length)return 'thanks';
  if([2,19,21,22,24,26].includes(n))return 'vista';
  if([4,13,14,15,17,20,23,27].includes(n))return 'split';
  return 'gallery';
@@ -259,12 +262,12 @@ function go(n,history=true){
  const next=document.createElement('article');active=next;next.className='p'+n+' night '+kind(n);
  next.innerHTML=content(deck[n-1]);if(n===13)bindRooms(next);next.setAttribute('aria-label',title(n));
  stage.append(next);all('.mount',next).forEach(m=>{fitMount.observe(m);m.querySelector('img').addEventListener('load',()=>{if(active===next){fitMount.unobserve(m);fitMount.observe(m)}})});next.scrollTop=0;next.dataset.line='0';
- if(n===36)bindFilm(next);
+ if(n===deck.length)bindFilm(next);
  $('shell').dataset.page=n;
  $('counter').firstElementChild.textContent=pad(n);$('prev').disabled=n===1;
- $('next').innerHTML=icon(n===36?'replay':'right');$('next').title=n===36?'回到封面':'下一页';$('next').setAttribute('aria-label',$('next').title);
+ $('next').innerHTML=icon(n===deck.length?'replay':'right');$('next').title=n===deck.length?'回到封面':'下一页';$('next').setAttribute('aria-label',$('next').title);
  all('[data-go]',$('track')).forEach((b,i)=>{b.classList.toggle('past',i+1<n);b.classList.toggle('here',i+1===n)});
- all('[data-go]',$('chapters')).forEach(b=>b.classList.toggle('here',n!==36&&+b.dataset.go===chapter(n)));
+ all('[data-go]',$('chapters')).forEach(b=>b.classList.toggle('here',n!==deck.length&&+b.dataset.go===chapter(n)));
  all('[data-go]',menu).forEach(b=>b.classList.toggle('here',n===+b.dataset.go));
  if(history)window.history.replaceState(null,'','#'+pad(n));
  document.title=title(n)+(n===1?' · 莞香文化展馆设计':' · 莞香入庭');$('announce').textContent=`第 ${n} 页，${title(n)}`;
@@ -291,7 +294,7 @@ function magnify(val=1,x=0,y=0){
 }
 function showPic(index){
  pauseFilm();
- const images=deck[page-1].p,count=page===36?1:images.length;
+ const images=deck[page-1].p,count=page===deck.length?1:images.length;
  pic=(index+count)%count;const [f,name]=images[pic];
  if(!viewer.open)viewer.showModal();
  $('imageTitle').textContent=(count>1?pad(pic+1)+' / '+pad(count)+'　':'')+(page===16?'取色参考 · '+(pic+1):([30,31].includes(page)?'制作过程原图 · ':'')+name);
@@ -337,7 +340,7 @@ $('walkKey').onclick=()=>tour(-1);
 
 
 $('counter').onclick=$('directory').onclick=showMenu;
-$('prev').onclick=()=>go(page-1);$('next').onclick=()=>go(page===36?1:page+1);
+$('prev').onclick=()=>go(page-1);$('next').onclick=()=>go(page===deck.length?1:page+1);
 $('motion').onclick=()=>setMotion(!motion);
 $('full').onclick=async()=>{
  try{
@@ -385,7 +388,7 @@ document.onkeydown=e=>{
  if(k.toLowerCase()==='f')return $('full').onclick();
  if(k.toLowerCase()==='m')return showMenu();
  if(k.toLowerCase()==='t')return tour(roomPages.indexOf(page));
- if(k==='Home')go(1);if(k==='End')go(36);
+ if(k==='Home')go(1);if(k==='End')go(deck.length);
  const f=['ArrowRight','ArrowDown','PageDown',' '].includes(k);
  const b=['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k);
  if(f||b){e.preventDefault();if(!e.repeat)go(page+(f?1:-1))}
@@ -522,7 +525,7 @@ function route(){
  if(Object.hasOwn(extra,id)){location.replace(extra[id]);return}
  if(roam.open)roam.close();
  if(isOpen())isOpen().close();
- if(id==='film'){go(36,false);return}
+ if(id==='film'){go(deck.length,false);return}
  go(+id>=1&&+id<=deck.length&&Number.isInteger(+id)?+id:1,false);
  if(id==='walk')tour(-1)
 }
