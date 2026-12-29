@@ -2,6 +2,7 @@
 const $=id=>document.getElementById(id), all=(s,p=document)=>[...p.querySelectorAll(s)];
 const clamp=(x,l,h)=>Math.max(l,Math.min(x,h)),pad=n=>String(n).padStart(2,'0'),art=f=>'gx/art/'+f+'.webp'+(f.startsWith('8-')?'?v=164':'');
 const icons={
+ room:'M4 20V9a8 8 0 0 1 16 0v11M2 20h20M9 16l3-3 3 3M12 13v7',
  left:'M21 12H3m8-8-8 8 8 8',right:'M3 12h18m-8-8 8 8-8 8',x:'M4 4l16 16M4 20 20 4',
  full:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',out:'M9 3v6H3m18 0h-6V3m0 18v-6h6m-18 0h6v6',
  menu:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
@@ -65,13 +66,14 @@ function content(x){
    const [f,desc,w,h]=p[i];
    let overlay='';
    if(n===15)overlay=`<svg class="flow" aria-hidden="true" viewBox="28 85 841 550" preserveAspectRatio="none">${routes.map((route,k)=>`<path class="r${k}" d="${route}" pathLength="1"/>`).join('')}</svg>`;
-   if(n===13)overlay=roomCoords.map(([u,v],j)=>`<button class="pin" style="left:${u}%;top:${v}%" data-go="${roomPages[j]}" aria-label="进入${places[j]}" title="${places[j]}"></button>`).join('');
+   if(n===13)overlay=`<div class="planPins">${roomPins()}</div>`;
    return `<figure style="--w:${w};--h:${h};--order:${i}"><div class="mount"><button class="pic" data-pic="${i}" aria-label="放大 · ${desc}"><img src="${art(f)}" alt="${desc}" width="${w}" height="${h}" draggable="false"><span>${icon('zoom')}</span></button>${overlay}</div>${caption.length===p.length?`<figcaption>${caption[i]}</figcaption>`:''}</figure>`
  }
  const top=`<div class="kicker">${l[1][1]}</div><h2>${H}</h2>`;
  const body=`<div class="bodycopy">${l.slice(2).map(([k,v])=>k==='正文'?`<p>${v.replaceAll('\n','')}</p>`:k==='Panel heading'?`<h3>${v}</h3>`:'').join('')}</div>`;
  const visit=roomPages.indexOf(n);
- const ent=visit>=0?tourBtn(visit,'查看成品模型'):[2,12,13,30,35].includes(n)?tourBtn():'';
+ const ent=n===13?`<div class="planActions"><button type="button" class="tourBtn" data-room="-1" aria-haspopup="dialog" aria-controls="roam">${icon('room')}室内漫游</button>${tourBtn()}</div>`:
+   visit>=0?tourBtn(visit,'查看成品模型'):[2,12,30,35].includes(n)?tourBtn():'';
  if(n===12||(n>=29&&n<=35))return objectCopy(n,p,caption,H,top,body,l);
  if(n===2)return `${picture(0)}${objectView(2)}<div class="copy">${top}${body}<button data-overview class="tourBtn">${icon('cube')}旋转模型</button></div>`;
  if(n===5){
@@ -255,7 +257,7 @@ function go(n,history=true){
  const old=active,previous=page;page=n;seq++;fitMount.disconnect();
  for(const item of all('article',stage))if(item!==old)item.remove();
  const next=document.createElement('article');active=next;next.className='p'+n+' night '+kind(n);
- next.innerHTML=content(deck[n-1]);next.setAttribute('aria-label',title(n));
+ next.innerHTML=content(deck[n-1]);if(n===13)bindRooms(next);next.setAttribute('aria-label',title(n));
  stage.append(next);all('.mount',next).forEach(m=>{fitMount.observe(m);m.querySelector('img').addEventListener('load',()=>{if(active===next){fitMount.unobserve(m);fitMount.observe(m)}})});next.scrollTop=0;next.dataset.line='0';
  if(n===36)bindFilm(next);
  $('shell').dataset.page=n;
@@ -284,6 +286,7 @@ function magnify(val=1,x=0,y=0){
  const limitX=Math.max(0,(fit*big.naturalWidth*z-dw)/2),limitY=Math.max(0,(fit*big.naturalHeight*z-dh)/2);
  ox=clamp(ox,-limitX,limitX);oy=clamp(oy,-limitY,limitY);
  big.style.transform=`translate(${ox}px,${oy}px) scale(${z})`;
+ alignPlan(fit*big.naturalWidth*z,fit*big.naturalHeight*z);
  $('fit').textContent=Math.round(100*z)+'%';$('minus').disabled=z===1;$('plus').disabled=z===6;
 }
 function showPic(index){
@@ -293,13 +296,14 @@ function showPic(index){
  if(!viewer.open)viewer.showModal();
  $('imageTitle').textContent=(count>1?pad(pic+1)+' / '+pad(count)+'　':'')+(page===16?'取色参考 · '+(pic+1):([30,31].includes(page)?'制作过程原图 · ':'')+name);
  $('backPic').hidden=$('morePic').hidden=count===1;
+ preparePlan(page===13);
  big.alt=name;big.onload=()=>magnify(1);big.src=art(f);magnify(1);
 }
 function scaleAround(e,s){let r=photo.getBoundingClientRect();magnify(s,e.clientX-r.x-r.width/2,e.clientY-r.y-r.height/2)}
 photo.onwheel=e=>{e.preventDefault();scaleAround(e,z*Math.exp(-.0018*e.deltaY))};
-photo.ondblclick=e=>scaleAround(e,z>1?1:2.5);
+photo.ondblclick=e=>{if(!e.target.closest('.pin'))scaleAround(e,z>1?1:2.5)};
 function distance(){let [a,b]=pointers.values();return Math.hypot(a[0]-b[0],a[1]-b[1])}
-photo.onpointerdown=e=>{photo.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);if(pointers.size===2)dist=distance()};
+photo.onpointerdown=e=>{if(e.target.closest('.pin'))return;photo.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);if(pointers.size===2)dist=distance()};
 photo.onpointermove=e=>{let a=pointers.get(e.pointerId);if(!a)return;pointers.set(e.pointerId,[e.clientX,e.clientY]);
  if(pointers.size===2){const d=distance();magnify(z*d/Math.max(1,dist));dist=d}else{ox+=e.clientX-a[0];oy+=e.clientY-a[1];magnify(z)}};
 photo.onlostpointercapture=e=>pointers.delete(e.pointerId);
@@ -374,6 +378,7 @@ document.onkeydown=e=>{
  if(e.target.matches('.object input')&&k!=='Escape')return;
  if(k==='Escape'){if(!isOpen()){document.body.classList.remove('focus');syncFull()}return}
  if(k===' '&&e.target.closest('button')&&e.target.matches(':focus-visible'))return;
+ if(roam.open)return roomKeys(e);
  if(menu.open||$('scan').open)return;
  if(viewer.open){if(k==='ArrowRight')showPic(pic+1);if(k==='ArrowLeft')showPic(pic-1);if(k==='+')magnify(z*1.5);if(k==='-')magnify(z/1.5);return}
  if(walk.open)return;
@@ -406,10 +411,116 @@ document.addEventListener('pointermove',e=>{
  if(!motion||page!==1||isOpen()||e.pointerType!=='mouse')return;
  mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;active.style.setProperty('--dx',mx*12+'px');active.style.setProperty('--dy',my*10+'px');
 });
+// The original M176 hand-controlled, lit interior is separate from the SU viewer.
+const roam=$('roam'),stops=$('stops'),world=$('world'),hud=$('navigator'),waitBox=$('wait');
+let engineTask,roomControl,roomPosition,roomRequest=0,entryStop=-1;
+function roomPins(){
+ return roomCoords.map(([u,v],i)=>`<button type="button" class="pin" style="left:${u}%;top:${v}%" data-room="${i}" aria-label="进入${places[i]}室内漫游" title="进入${places[i]}" aria-haspopup="dialog" aria-controls="roam"></button>`).join('');
+}
+function bindRooms(el){
+ for(const b of all('[data-room]',el))b.onclick=()=>enterRoom(Number(b.dataset.room));
+}
+function alignPlan(w,h){
+ const layer=$('zoomStops');
+ if(!layer||!viewer.open||page!==13)return;
+ Object.assign(layer.style,{width:w+'px',height:h+'px',transform:`translate(calc(-50% + ${ox}px),calc(-50% + ${oy}px))`});
+}
+function preparePlan(enabled){
+ $('zoomStops')?.remove();
+ if(!enabled)return;
+ photo.insertAdjacentHTML('beforeend',`<div class="planPins" id="zoomStops">${roomPins()}</div>`);
+ bindRooms($('zoomStops'));
+}
+stops.innerHTML=roomNames.map((name,i)=>`<button type="button" data-stop="${i}" aria-label="${places[i]}">${name}</button>`).join('');
+for(const button of all('[data-stop]',stops))button.onclick=()=>roomControl?.('jump',+button.dataset.stop);
+function syncRoom({s,end,step,air,x,z,head}){
+ const prev=roomPosition;
+ roomPosition={s,end,step,air,x,z,head};
+ $('seek').value=Math.round(s/end*10000);
+ $('marker').setAttribute('transform',`translate(${x} ${-z}) rotate(${head*180/Math.PI})`);
+ if(prev&&prev.step===step&&prev.air===air)return;
+ $('bird').innerHTML=icon('cube')+(air?'步行':'鸟瞰');
+ $('tip').textContent=air?'拖动旋转 · 滚轮缩放':'拖动环视 · 滚轮前行';
+ $('toScene').textContent=air||step===9?'返回平面':'查看图文';
+ $('roomTitle').textContent=air?'全馆鸟瞰':pad(step+1)+'　'+places[step];
+ $('seek').setAttribute('aria-valuetext',places[step]);
+ all('button',stops).forEach((b,i)=>{
+   const current=i===step&&!air;
+   b.classList.toggle('here',current);b.setAttribute('aria-pressed',String(current))
+ });
+ $('lastStop').disabled=step===0;$('nextStop').disabled=step===9;
+}
+function loadRoomScript(){
+ if(window.makeWalk)return Promise.resolve();
+ return new Promise((resolve,reject)=>{
+   const script=document.createElement('script');
+   script.src='gx/walk.js?v=171';
+   script.onload=resolve;script.onerror=()=>{script.remove();reject(Error('室内漫游加载失败'))};
+   document.head.append(script);
+ });
+}
+function roomUnavailable(){
+ roomControl?.('close');roomControl=engineTask=roomPosition=null;
+ world.replaceChildren();hud.hidden=true;
+ if(!roam.open)return;
+ waitBox.hidden=false;
+ waitBox.innerHTML='<p>暂时无法显示室内漫游。</p><button type="button" id="retry">重新载入</button><button type="button" id="fallback">返回平面</button>';
+ $('retry').onclick=()=>enterRoom(entryStop);
+ $('fallback').onclick=()=>roam.close();
+}
+async function enterRoom(i){
+ if(page!==13||!Number.isInteger(i)||i< -1||i>=places.length)return;
+ const request=++roomRequest;
+ entryStop=i;
+ if(!roam.open)roam.showModal();
+ roomPosition=null;
+ $('roomTitle').textContent=i<0?'全馆鸟瞰':pad(i+1)+'　'+places[i];
+ if(!roomControl){
+   hud.hidden=true;waitBox.hidden=false;waitBox.textContent='正在载入室内模型…';
+   try{
+    engineTask??=loadRoomScript().then(()=>window.makeWalk(world,syncRoom,roomUnavailable));
+    const control=await engineTask;
+    if(request!==roomRequest||!roam.open)return;
+    roomControl=control;
+    world.querySelector('canvas').setAttribute('aria-label','拖动环视，滚轮沿线移动');
+   }catch(e){
+    if(request===roomRequest){console.warn(e);roomUnavailable()}else if(!roam.open)engineTask=null;
+    return;
+   }
+ }
+ hud.hidden=false;waitBox.hidden=true;
+ roomControl('start',i);
+}
+roam.onclose=()=>{
+ if(roam.open)return;
+ ++roomRequest;
+ roomControl?.('close');roomPosition=null;hud.hidden=true;
+};
+$('bird').onclick=()=>roomControl?.('view');
+$('seek').oninput=e=>roomControl?.('seek',Number(e.target.value)/10000);
+$('lastStop').onclick=()=>roomPosition&&roomControl('jump',roomPosition.step-1);
+$('nextStop').onclick=()=>roomPosition&&roomControl('jump',roomPosition.step+1);
+$('toScene').onclick=()=>{
+ if(!roomPosition)return;
+ const {air,step}=roomPosition;
+ roam.close();
+ if(viewer.open)viewer.close();
+ if(!air&&step!==9)go(roomPages[step]);
+};
+function roomKeys(e){
+ if(e.target.tagName==='INPUT'||!roomControl||!roomPosition)return;
+ const k=e.key;
+ if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(k))return;
+ e.preventDefault();
+ if(k==='ArrowRight'||k==='ArrowLeft')roomControl('jump',roomPosition.step+(k==='ArrowRight'?1:-1));
+ else roomControl('seek',(roomPosition.s+(k==='ArrowUp'?1:-1))/roomPosition.end);
+}
+
 function route(){
  const id=location.hash.slice(1);
  const extra={album:'downloads/guanxiang-a5-album.pdf',board:'assets/guanxiang-board-preview.jpg'};
  if(Object.hasOwn(extra,id)){location.replace(extra[id]);return}
+ if(roam.open)roam.close();
  if(isOpen())isOpen().close();
  if(id==='film'){go(36,false);return}
  go(+id>=1&&+id<=deck.length&&Number.isInteger(+id)?+id:1,false);
