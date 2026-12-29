@@ -2,9 +2,9 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f5f1e9"><title>午后庭光与香篆手作 · 莞香入庭</title>
+<meta name="theme-color" content="#082f27"><title>午后庭光与香篆手作 · 莞香入庭</title>
 <style>
-:root{color-scheme:light;--paper:#f5f1e9;--ink:#302c25;--muted:#625c51;--rule:#cec6b8;--accent:#513d2e;--serif:"Songti SC","SimSun","Noto Serif CJK SC",serif}
+:root{color-scheme:light;--paper:#082f27;--ink:#302c25;--muted:#625c51;--rule:#cec6b8;--accent:#513d2e;--serif:"Songti SC","SimSun","Noto Serif CJK SC",serif}
 *{box-sizing:border-box}body{margin:0;font:16px/1.5 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;background:var(--paper);color:var(--ink)}a{color:inherit;text-underline-offset:.24em}a:focus-visible,button:focus-visible{outline:3px solid #986434;outline-offset:3px}header,main{width:min(1720px,100%);margin:auto;padding-inline:clamp(16px,3.8vw,70px)}header{display:flex;justify-content:space-between;gap:12px;align-items:center;padding-block:17px;border-bottom:1px solid var(--rule)}.brand{font:600 clamp(21px,2.3vw,28px)/1.2 var(--serif);letter-spacing:.12em}header a{font-size:14px}main{padding-bottom:50px}.heading{padding-block:clamp(24px,3vw,48px) 20px}.heading p,p{color:var(--muted);margin:7px 0 0;font-size:clamp(14px,1.1vw,17px)}h1,h2,h3{margin:0;line-height:1.25}h1{font:600 clamp(33px,3.5vw,58px)/1.2 var(--serif);letter-spacing:.04em}h2{font:600 clamp(23px,2.2vw,35px)/1.3 var(--serif)}h3{font-size:17px;font-weight:600}.room{padding:20px 0 32px;border-top:1px solid var(--rule)}.roomhead{display:flex;align-items:baseline;gap:17px;margin-bottom:14px}.roomhead p{margin:0}.pair{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,1.3vw,24px)}figure{margin:0;min-width:0}.art{display:block;background:#e6dfd3;border-radius:2px;overflow:hidden}.art img{display:block;width:100%;height:auto;aspect-ratio:8/5}.caption{display:flex;justify-content:space-between;align-items:start;gap:12px;padding-top:11px}.caption p{font-size:14px}.switch{display:inline-flex;border:1px solid #aaa08f;border-radius:3px;white-space:nowrap;overflow:hidden;flex-shrink:0}.switch button{font:inherit;font-size:13px;color:var(--accent);padding:6px 10px;min-height:34px;background:transparent;border:0;cursor:pointer}.switch button[aria-pressed="true"]{background:#453e33;color:white}.lamp-zoom{font-size:13px}.original{font-size:13px;white-space:nowrap;line-height:2}.art:focus-visible{outline-offset:2px}.sr{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
 @media(max-width:780px){.pair{grid-template-columns:1fr;gap:25px}.roomhead{display:block}.roomhead p{margin-top:4px}.heading{padding-bottom:20px}.room{padding-block:18px 25px}.caption{padding-top:9px}.switch button{min-height:40px}}
 @media(max-width:410px){.caption{flex-wrap:wrap;gap:6px}.switch button{padding-inline:9px}.roomhead{margin-bottom:9px}}
@@ -16,7 +16,17 @@ figure[data-view="seal-table"] .art img{aspect-ratio:4/5}
 .caption .original{display:inline-block;margin-block:4px}
 @media(max-width:780px){.craft-grid{grid-template-columns:1fr;gap:27px}.craft-grid figure:first-child,.craft-grid figure:not(:first-child){grid-column:auto;grid-row:auto}}
 </style>
-</head>
+<style>
+:root{--cover:radial-gradient(ellipse at 65% 48%,#164b39 0,#082f27 45%,#031f1c 98%);color-scheme:dark;--paper:#082f27;--ink:#fff4d9;--muted:#e7d6b9;--rule:#e9c48955;--accent:#e9c489;background:#031f1c}
+body{background:var(--cover);min-height:100vh;color:var(--ink);background-attachment:fixed}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.085;mix-blend-mode:soft-light;background:url(../gx/grain.svg)}
+dialog,dialog::backdrop,.zoom-scroll,#stage,#stage:fullscreen,#stage.expanded,#camera,.art{background:var(--cover)}
+.seal{color:var(--accent);border-color:currentColor}
+button:hover,.switch button:hover{background:#164b39}
+.primary,.switch button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#082f27}
+.primary:hover{background:#ffe0a9}
+a:focus-visible,button:focus-visible,select:focus-visible{outline-color:var(--accent)}
+</style></head>
 <body><header><span class="brand">莞香入庭</span><a href="model.html">三维模型环视</a></header>
 <main><div class="heading"><h1>午后庭光与香篆手作</h1><p>点开照片可看原图。四个原有机位支持上版对照，桌边竖幅为本次新增视角。</p></div>
 <section class="room"><div class="roomhead"><h2>传香工坊</h2></div><div class="craft-grid"><figure data-view="seal-table"><a class="art" href="proof/seal-table.jpg?v=r134" aria-label="查看香篆脱模之后原图">

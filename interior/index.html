@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f0ece1">
+<meta name="theme-color" content="#082f27">
 <meta name="description" content="浏览莞香入庭展板的展厅、庭院与建筑影像。">
 <title>莞香入庭 · 展板影像环游</title>
 <style>:root{color-scheme:light;--paper:#f2eee3;--ink:#29352c;--muted:#596451;--rule:#c9c5b6;--measure:1150px;font-family:"Microsoft YaHei",system-ui,sans-serif;background:var(--paper);color:var(--ink)}
@@ -77,7 +77,17 @@ dialog:not([open]){display:none}
 @media(max-width:560px){.head{min-height:57px}.brand{font-size:22px}.picker label{display:none}.title-line{margin-top:22px}figcaption{align-items:flex-start;flex-direction:column;gap:9px}#hint{min-height:20px}.actions button{font-size:15px}.tour-nav{margin-top:16px}.expand{right:6px;top:6px}}
 @media(max-height:470px) and (orientation:landscape){.head{min-height:48px}.title-line{margin:9px 0}#stage,#stage[data-mode="panorama"]{max-height:72svh}.tour-nav{margin-top:10px}}
 </style>
-</head><body>
+<style>
+:root{--cover:radial-gradient(ellipse at 65% 48%,#164b39 0,#082f27 45%,#031f1c 98%);color-scheme:dark;--paper:#082f27;--ink:#fff4d9;--muted:#e7d6b9;--rule:#e9c48955;--accent:#e9c489;background:#031f1c}
+body{background:var(--cover);min-height:100vh;color:var(--ink);background-attachment:fixed}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.085;mix-blend-mode:soft-light;background:url(../gx/grain.svg)}
+dialog,dialog::backdrop,.zoom-scroll,#stage,#stage:fullscreen,#stage.expanded,#camera,.art{background:var(--cover)}
+.seal{color:var(--accent);border-color:currentColor}
+button:hover,.switch button:hover{background:#164b39}
+.primary,.switch button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#082f27}
+.primary:hover{background:#ffe0a9}
+a:focus-visible,button:focus-visible,select:focus-visible{outline-color:var(--accent)}
+</style></head><body>
 <header><div class="shell head">
   <a class="brand" href="../#board"><span class="seal" aria-hidden="true">莞</span><span>莞香入庭</span></a>
   <div class="picker"><label for="rooms">选择展区</label><select id="rooms" aria-label="选择展区"><option value="MAIN">品香主厅</option><option value="CRA">传香工坊</option><option value="GARDEN">香庭回廊</option><option value="RET">文创陈列</option><option value="CAF">庭院咖啡</option><option value="SMELL">闻香空间</option><option value="BOT">识香展陈</option><option value="HIS">寻香展陈</option><option value="ENT">门厅序厅</option><option value="STREET">展馆临街外观</option><option value="ALL">叠院香阁鸟瞰</option></select></div>

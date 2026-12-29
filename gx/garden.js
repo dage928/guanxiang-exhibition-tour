@@ -31,8 +31,10 @@ $('track').innerHTML=deck.map(x=>`<button data-go="${x.n}" title="${pad(x.n)}　
 const menuItem=n=>links(n,`<em>${pad(n)}</em><span>${title(n)}</span>`);
 $('menuList').innerHTML=`<div class="leads">${[1,2,36].map(menuItem).join('')}</div>`+chapters.map((n,i)=>`<section>${links(n,`<small>${'壹贰叁肆'[i]}</small>${title(n)}`,'ch')}`+deck.slice(n,(chapters[i+1]||deck.length)-1).map(x=>menuItem(x.n)).join('')+'</section>').join('');
 $('extra').innerHTML=`<button data-tour="-1">${icon('cube')} 模型导览</button><button type="button" aria-haspopup="dialog" data-qr>展馆二维码</button><a href="interior/?room=MAIN">影像环游 ↗</a><a href="assets/guanxiang-board-preview.jpg">完整展板 ↗</a><a href="downloads/guanxiang-a5-album.pdf">项目画册 ↗</a>`;
-function showCode(){if(!$('scan').open)$('scan').showModal()}
-function showMenu(){menu.showModal();$('menuList').scrollTop=0}
+function showCode(){pauseFilm();if(!$('scan').open)$('scan').showModal()}
+const lastItem=menu.querySelector('[data-go="36"] span');
+lastItem.textContent='致谢与成果短片';
+function showMenu(){pauseFilm();menu.showModal();$('menuList').scrollTop=0}
 function house(){
  const d=deck[0].l;
  return `<div class="leafprint"></div>
@@ -78,12 +80,12 @@ function content(x){
     <p class="school">${txt('研学对象')[0]}</p></section>`;
  }
  if(n===1)return house();
- if(n===36)return `<div class="farewell">${picture(0)}
+ if(n===36)return `<div class="farewell" data-fd-id="farewell">${closingFilm(p[0])}
   <div class="closing">
-   <div class="gratitude"><h2>${H}</h2><p>${l[1][1]}<img class="stamp" alt="" src="${art('32-1')}"></p>
+   <div class="gratitude" data-fd-id="gratitude"><h2 data-fd-id="closing-title">${H}</h2><p>${l[1][1]}<img class="stamp" alt="" src="${art('32-1')}"></p>
     <div class="closingLinks">${$('scan').querySelector('a').outerHTML}${links(1,icon('replay')+'回到封面','tourBtn')}</div>
    </div>
-   <button class="showCode" type="button" data-qr aria-label="放大二维码，${l[2][1]}" aria-haspopup="dialog" title="放大二维码">
+   <button class="showCode" data-fd-id="tour-code" type="button" data-qr aria-label="放大二维码，${l[2][1]}" aria-haspopup="dialog" title="放大二维码">
     ${$('scan').querySelector('img').outerHTML}<span>${l[2][1]}</span>
    </button>
   </div></div>`;
@@ -96,16 +98,16 @@ function content(x){
  return `${n===27?many:picture(0)}<div class="copy">${top}${body}${switcher}${ent}</div>`;
 }
 function kind(n){
-  if(n===5)return 'surroundings';
-  if(n===6||n===9)return 'research';
-  if(n===10)return 'vision night';
-  if(n===12||n>=29&&n<=35)return 'modelPage '+(n===29?'chapter night':n===35?'night':'');
-  if(n===1)return 'home night';
-  if(chapters.includes(n))return 'chapter night';
-  if(n===36)return 'thanks night';
-  if([2,19,21,22,24,26,34].includes(n))return 'vista '+([2,22,26].includes(n)?'night':'');
-  if([4,12,13,14,15,17,20,23,27].includes(n))return 'split';
-  return 'gallery '+(n===35?'night':'');
+ if(n===1)return 'home';
+ if(n===5)return 'surroundings';
+ if(n===6||n===9)return 'research';
+ if(n===10)return 'vision';
+ if(n===12||n>=29&&n<=35)return n===29?'modelPage chapter':'modelPage';
+ if(chapters.includes(n))return 'chapter';
+ if(n===36)return 'thanks';
+ if([2,19,21,22,24,26].includes(n))return 'vista';
+ if([4,13,14,15,17,20,23,27].includes(n))return 'split';
+ return 'gallery';
 }
 
 // Each strand follows a moving curve, with a slower wave for the plume envelope.
@@ -231,7 +233,7 @@ function warm(n){
  [x.a,...x.p.map(v=>v[0])].filter(Boolean).forEach(f=>{let im=new Image;im.src=art(f)});
  if(modelSheets.includes(n)&&n!==2)loadObjects().then(engine=>engine.warm(n)).catch(()=>{});
 }
-// A quiet paper dissolve with a small directional shift of the text.
+// A quiet dissolve with a small directional shift of the text.
 function transition(old,next,direction){
  if(!old)return;
  if(!motion){old.remove();return}
@@ -248,13 +250,13 @@ function transition(old,next,direction){
 
 function go(n,history=true){
  if(!n||n<1||n>deck.length||page===n)return;
- window.GXmodels?.detach(motion);document.body.classList.remove('bigModel');
+ pauseFilm();window.GXmodels?.detach(motion);document.body.classList.remove('bigModel');
  const old=active,previous=page;page=n;seq++;fitMount.disconnect();
  for(const item of all('article',stage))if(item!==old)item.remove();
- const next=document.createElement('article');active=next;next.className='p'+n+' '+kind(n);
+ const next=document.createElement('article');active=next;next.className='p'+n+' night '+kind(n);
  next.innerHTML=content(deck[n-1]);next.setAttribute('aria-label',title(n));
  stage.append(next);all('.mount',next).forEach(m=>{fitMount.observe(m);m.querySelector('img').addEventListener('load',()=>{if(active===next){fitMount.unobserve(m);fitMount.observe(m)}})});next.scrollTop=0;next.dataset.line='0';
- document.body.classList.toggle('night',next.classList.contains('night'));
+ if(n===36)bindFilm(next);
  $('shell').dataset.page=n;
  $('counter').firstElementChild.textContent=pad(n);$('prev').disabled=n===1;
  $('next').innerHTML=icon(n===36?'replay':'right');$('next').title=n===36?'回到封面':'下一页';$('next').setAttribute('aria-label',$('next').title);
@@ -284,6 +286,7 @@ function magnify(val=1,x=0,y=0){
  $('fit').textContent=Math.round(100*z)+'%';$('minus').disabled=z===1;$('plus').disabled=z===6;
 }
 function showPic(index){
+ pauseFilm();
  const images=deck[page-1].p,count=page===36?1:images.length;
  pic=(index+count)%count;const [f,name]=images[pic];
  if(!viewer.open)viewer.showModal();
@@ -306,6 +309,7 @@ const focuses=['全馆','入口','花窗','庭院','回廊','主楼','屋脊'];
 $('views').innerHTML=focuses.map((label,i)=>`<button data-view="${i}" type="button">${label}</button>`).join('');
 let prior,homeSlide;
 async function tour(i=-1){
+ pauseFilm();
  if(menu.open)menu.close();
  if(walk.open)return;
  homeSlide=active;prior=window.GXmodels?.state();
@@ -360,7 +364,7 @@ document.addEventListener('click',e=>{
  }
 });
 document.onkeydown=e=>{
- if(e.altKey||e.metaKey||e.ctrlKey)return;
+ if(e.altKey||e.metaKey||e.ctrlKey||e.target.closest('video'))return;
  const k=e.key;
  if(!isOpen()&&document.body.classList.contains('bigModel')){
    if(k==='Escape')active.querySelector('[data-act=expand]').onclick();
@@ -382,7 +386,7 @@ document.onkeydown=e=>{
 };
 let lastWheel=0,sum=0,prevTime=0,touch;
 stage.addEventListener('wheel',e=>{
- if(isOpen()||e.ctrlKey||e.target.closest('.object'))return;
+ if(isOpen()||e.ctrlKey||e.target.closest('.object,.film video'))return;
  let dy=e.deltaY,t=performance.now();
  if(active.scrollHeight>active.clientHeight+3&&((dy>0&&active.scrollTop+active.clientHeight<active.scrollHeight-2)||(dy<0&&active.scrollTop>1)))return;
  e.preventDefault();if(t-prevTime>150)sum=0;
@@ -391,7 +395,7 @@ stage.addEventListener('wheel',e=>{
  sum+=e.deltaMode?dy*30:dy;
  if(Math.abs(sum)>42){go(page+Math.sign(sum));sum=0;lastWheel=t}
 },{passive:false});
-stage.addEventListener('touchstart',e=>{touch=!e.target.closest(".object")&&e.touches.length===1?e.touches[0]:null},{passive:true});
+stage.addEventListener('touchstart',e=>{touch=!e.target.closest(".object,.film video")&&e.touches.length===1?e.touches[0]:null},{passive:true});
 stage.addEventListener('touchend',e=>{if(!touch||e.touches.length)return;
  const dx=touch.clientX-e.changedTouches[0].clientX,dy=touch.clientY-e.changedTouches[0].clientY;
  if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.4)go(page+Math.sign(dx));
@@ -406,8 +410,57 @@ function route(){
  const extra={album:'downloads/guanxiang-a5-album.pdf',board:'assets/guanxiang-board-preview.jpg'};
  if(Object.hasOwn(extra,id)){location.replace(extra[id]);return}
  if(isOpen())isOpen().close();
+ if(id==='film'){go(36,false);return}
  go(+id>=1&&+id<=deck.length&&Number.isInteger(+id)?+id:1,false);
  if(id==='walk')tour(-1)
 }
 window.addEventListener('hashchange',route);setMotion(motion);route();
 window.addEventListener('resize',()=>{if(!motion)plume(active);if(viewer.open)magnify()});
+
+// The film is only mounted on the final slide. Let the browser handle A/V controls.
+function closingFilm([file,desc]){
+ const label='毕业设计成果展示';
+ return `<div class="film" data-fd-id="closing-film">
+  <video controls playsinline preload="none" aria-label="莞香入庭 · ${label}" src="gx/showcase.mp4" hidden></video>
+  <button type="button" class="filmStart" aria-label="播放毕业设计成果展示，时长一分钟">
+   <img class="still" src="${art(file)}" alt="${desc}" draggable="false">
+   <span class="filmSign">${icon('play')}</span>
+   <span class="filmCaption"><b>${label}</b><time datetime="PT1M">01:00</time></span>
+  </button>
+  <button class="pic filmStill" type="button" data-pic="0" title="查看展馆全景图" aria-label="放大 · ${desc}">${icon('zoom')}</button>
+  <div class="filmIssue" role="status" hidden>视频暂时无法播放<a href="gx/showcase.mp4" target="_blank" rel="noopener">打开视频文件 ↗</a></div>
+ </div>`;
+}
+function bindFilm(article){
+ const panel=article.querySelector('.film'),video=panel.querySelector('video');
+ const launch=panel.querySelector('.filmStart'),still=panel.querySelector('.filmStill'),notice=panel.querySelector('.filmIssue');
+ function expose(on){
+   launch.hidden=still.hidden=on;
+   video.hidden=!on;
+   notice.hidden=true;
+ }
+ function failed(){
+   if(!panel.isConnected||article!==active)return;
+   expose(false);notice.hidden=false;
+ }
+ video.addEventListener('error',failed);
+ video.addEventListener('ended',()=>{
+   const focused=document.activeElement===video;
+   expose(false);launch.setAttribute('aria-label','重新播放毕业设计成果展示');
+   if(focused)launch.focus({preventScroll:true});
+ });
+ launch.onclick=async()=>{
+   if(video.error)video.load();
+   expose(true);
+   try{
+     const promise=video.play();
+     video.focus({preventScroll:true});
+     await promise;
+   }catch(e){if(e.name!=='AbortError')failed()}
+ };
+}
+function pauseFilm(){
+ active?.querySelector('.film video')?.pause();
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseFilm()});
+window.addEventListener('pagehide',pauseFilm);
