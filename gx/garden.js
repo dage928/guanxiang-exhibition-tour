@@ -165,12 +165,12 @@ const modelSheets=[2,12,29,30,31,32,33,34,35];
 let objectBoot;
 
 window.GXexpand=icon('full');
-const modelLabel={0:'建筑轴测',2:'整体建筑',12:'建筑爆炸分析',29:'成品模型',30:'构件拆分',31:'首层与通道',32:'建筑白模',33:'模型试装',34:'内部俯瞰',35:'整馆模型'};
+const modelLabel={0:'建筑轴测',2:'整体建筑',12:'建筑爆炸分析',29:'成品模型',30:'构件拆分',31:'首层与通道',32:'室内模型',33:'模型试装',34:'内部俯瞰',35:'整馆模型'};
 const fullModes=[['all','合拢'],['apart','分层'],['open','揭顶'],['ground','首层']];
 const shortModes=[['all','完整建筑'],['open','揭顶'],['ground','首层']];
 function objectView(n){
  const split=[0,12,30,31].includes(n);
- const labels=(n===29?[]:split?fullModes:shortModes).map(([key,text])=>`<button data-mode="${key}" type="button">${text}</button>`).join('');
+ const labels=(n===29?[]:n===32?[['all','全馆'],['cases','展柜'],['court','庭院']]:split?fullModes:shortModes).map(([key,text])=>`<button data-mode="${key}" type="button">${text}</button>`).join('');
  const label='分层间距';
  const range=split?`<div class="separate"><label for="gap-${n}">${label}</label><input type="range" min="0" max="100" step="1" aria-label="${label}" id="gap-${n}"><output></output></div>`:'';
  return `<div class="object" data-item="${n}" data-status="loading">
@@ -201,7 +201,7 @@ function loadObjects(){
  if(!objectBoot)objectBoot=new Promise((ok,no)=>{
     const s=document.createElement('script');s.onload=()=>ok(window.GXmodels);
     s.onerror=()=>{objectBoot=null;no(Error('模型程序未载入'))};
-    s.src='gx/objects-165.js';document.head.append(s);
+    s.src='gx/objects-165.js?v=170';document.head.append(s);
  });
  return objectBoot;
 }
@@ -212,9 +212,9 @@ async function mountObject(article,n,restore){
    if(!box.isConnected||(n===0?!walk.open:active!==article||walk.open||n===2&&!article.classList.contains('showObject')))return;
    await engine.show(box,n,restore);
  }catch(e){
-   if(n===0?!walk.open:active!==article)return;
+   if(n===0?!walk.open:active!==article||walk.open)return;
    box.dataset.status='error';
-   const asset=n===12||n===30?'8-0':n===31||n===32||n===34?'8-1':'8-2';
+   const asset=n===32?'28-0':n===12||n===30?'8-0':n===31||n===34?'8-1':'8-2';
    box.querySelector('.pending').innerHTML=`<img src="${art(asset)}" alt="${modelLabel[n]}"><span>三维视窗暂不可用，当前显示模型图。<button type="button">重试</button></span>`;
    box.querySelector('.pending button').onclick=()=>{
      box.dataset.status='loading';box.querySelector('.pending').textContent='正在载入模型…';mountObject(article,n)
