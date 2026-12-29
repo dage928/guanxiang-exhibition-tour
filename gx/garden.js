@@ -42,6 +42,7 @@ function house(){
  <div class="kicker">${d[3][1]}</div>
  <h1 aria-label="${title(1)}">${[...title(1)].map((c,i)=>`<span aria-hidden="true" style="--i:${i}">${c}</span>`).join('')}<img class="stamp" src="${art('32-1')}" alt=""></h1>
  <p>${d[2][1].replace('\n','<br>')}</p>
+ <p class="advisers"><span>指导老师：</span>涂瑜敏 张志峰 赵雪扬</p>
  <div class="actions">${links(2,'步入香庭'+icon('long'),'entry')}<button class="tourBtn" data-tour="-1">${icon('cube')}模型导览</button></div></div>
  <button class="portal" data-go="2" aria-label="查看叠院鸟瞰">
  <div class="view"><img src="${art('cover1')}" alt="层叠灰瓦与莞香叶纹门楼" fetchpriority="high" draggable="false"></div>
